@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Do something · Ula</title>
+<meta name="description" content="全世界各地的人最近在做什么、读什么书、有什么新闻、社交上在热什么、品牌在玩什么创意营销。每天更新的世界小报。">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ula Ma">
+<meta property="og:title" content="Do something · Ula">
+<meta property="og:description" content="每天更新的世界小报：世界在发生 / 世界在读 / 人们在做 / 社交在热 / 创意营销">
+<meta property="og:url" content="https://ula333.github.io/personal-website/do-something.html">
+<meta property="og:image" content="https://ula333.github.io/personal-website/assets/og-image.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Dancing+Script:wght@600&display=swap">
+<style>
+:root{--bg:#fbf7ee;--card:#f7f1e5;--ink:#45423d;--mute:#928b80;--line:#e7dfd1;--red:#d9775c;--blue:#5e8fb8}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1917;--card:#24211e;--ink:#ece7dd;--mute:#a39b8f;--line:#38332d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier Prime","Songti SC","STSong","Noto Serif SC","Microsoft YaHei",serif;line-height:1.7;letter-spacing:.012em;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{max-width:1600px;margin:0 auto;padding:28px 20px 8px}
+.back{font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--red)}
+h1{font-family:"Dancing Script","Courier Prime",cursive;font-size:52px;margin:6px 0 0;font-weight:600}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.sub b{color:var(--red);font-weight:700}
+.tabs{display:none;gap:8px;flex-wrap:wrap;padding:14px 20px 0;max-width:1600px;margin:0 auto}
+.tabs button{font:inherit;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 14px;cursor:pointer}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+main{max-width:1600px;margin:0 auto;padding:18px 20px 10px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:start}
+section.col{min-width:0}
+section.col>h2{font-size:17px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+section.col>h2 .n{color:var(--mute);font-size:12px;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card img.cover{width:64px;height:auto;border-radius:6px;float:right;margin:2px 0 6px 10px}
+.tags{font-size:11px;color:var(--mute);margin-bottom:4px}
+.tags .place{color:var(--blue)}
+.tags .src{color:var(--red)}
+.card h3{font-size:14.5px;line-height:1.5;margin:0 0 4px;font-weight:700;word-break:break-word}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{color:var(--red);text-decoration:underline}
+.card p{font-size:13px;margin:0;color:var(--ink);opacity:.88}
+.card .meta{font-size:11.5px;color:var(--mute);margin-top:6px}
+.card .extra{font-size:11.5px;margin-top:2px}
+.card .extra a{color:var(--blue);text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{font:inherit;font-size:12px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px;cursor:pointer}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips .lab{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
+.empty,.error{color:var(--mute);font-size:14px;padding:20px}
+footer{max-width:1600px;margin:0 auto;padding:10px 20px 40px;color:var(--mute);font-size:12.5px;line-height:1.8}
+@media (max-width:1200px){main{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){
+  h1{font-size:40px}
+  .tabs{display:flex}
+  main{grid-template-columns:1fr}
+  section.col{display:none}
+  section.col.on{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← 回到首页</a>
+  <h1>Do something</h1>
+  <p class="sub">全世界各地的人最近在做什么 · 读什么书 · 有什么新闻 · 社交在热什么 · 品牌在玩什么创意<br>
+  <b id="dateline">加载中…</b> · 每天更新一版</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="栏目"></nav>
+<main id="board"><p class="empty">正在打开今天的世界小报…</p></main>
+<footer id="foot"></footer>
+<script>
+(function(){
+  var board=document.getElementById('board'),tabs=document.getElementById('tabs'),
+      dateline=document.getElementById('dateline'),foot=document.getElementById('foot');
+  var socialFilter={platform:'全部',place:'全部'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function card(it){
+    var h='<article class="card">';
+    if(it.image)h+='<img class="cover" loading="lazy" src="'+esc(it.image)+'" alt="" onerror="this.remove()">';
+    h+='<div class="tags">';
+    if(it.place)h+='<span class="place">'+esc(it.place)+'</span> · ';
+    if(it.source)h+='<span class="src">'+esc(it.source)+'</span>';
+    h+='</div>';
+    h+='<h3><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a></h3>';
+    if(it.summary)h+='<p>'+esc(it.summary)+'</p>';
+    if(it.meta)h+='<div class="meta">'+esc(it.meta)+'</div>';
+    if(it.extraUrl)h+='<div class="extra"><a href="'+esc(it.extraUrl)+'" target="_blank" rel="noopener">讨论串 →</a></div>';
+    return h+'</article>';
+  }
+  function uniq(arr){var seen={},out=[];arr.forEach(function(x){if(x&&!seen[x]){seen[x]=1;out.push(x);}});return out;}
+  function chipsHtml(label,values,current,kind){
+    var h='<div class="chips"><span class="lab">'+label+'</span>';
+    ['全部'].concat(values).forEach(function(v){
+      h+='<button data-kind="'+kind+'" data-val="'+esc(v)+'" class="'+(v===current?'on':'')+'">'+esc(v)+'</button>';
+    });
+    return h+'</div>';
+  }
+  function render(data){
+    dateline.textContent=data.date?('今日版 · '+data.date):'今日版';
+    tabs.innerHTML=data.columns.map(function(c,i){
+      return '<button data-col="'+c.key+'" class="'+(i===0?'on':'')+'">'+c.icon+' '+esc(c.title)+'</button>';
+    }).join('');
+    board.innerHTML=data.columns.map(function(c,i){
+      var h='<section class="col'+(i===0?' on':'')+'" id="col-'+c.key+'">';
+      h+='<h2>'+c.icon+' '+esc(c.title)+' <span class="n">'+c.items.length+' 条</span></h2>';
+      if(c.key==='social'){
+        h+=chipsHtml('平台',uniq(c.items.map(function(x){return x.source;})),socialFilter.platform,'platform');
+        h+=chipsHtml('地区',uniq(c.items.map(function(x){return x.place;})),socialFilter.place,'place');
+        h+='<div id="social-list"></div>';
+      }else{
+        h+=c.items.map(card).join('')||'<p class="empty">今天这一栏暂时空着。</p>';
+      }
+      return h+'</section>';
+    }).join('');
+    renderSocial(data);
+    foot.innerHTML='来源：新闻 BBC / 半岛电视台 / 德国之声；读书 Open Library 全球借阅热榜；作品 Hacker News Show HN；'+
+      '创意营销 SocialBeta / The Drum + 经典案例轮换。<br>'+esc(data.note||'')+
+      '<br>由 Muse 每天早上整理更新 · <a href="index.html">Ula 的个人网站</a>';
+    tabs.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+        b.classList.add('on');
+        board.querySelectorAll('section.col').forEach(function(s){
+          s.classList.toggle('on',s.id==='col-'+b.dataset.col);
+        });
+      });
+    });
+    board.querySelectorAll('.chips button').forEach(function(b){
+      b.addEventListener('click',function(){
+        socialFilter[b.dataset.kind]=b.dataset.val;
+        board.querySelectorAll('.chips button[data-kind="'+b.dataset.kind+'"]').forEach(function(x){
+          x.classList.toggle('on',x.dataset.val===b.dataset.val);
+        });
+        renderSocial(data);
+      });
+    });
+  }
+  function renderSocial(data){
+    var col=data.columns.filter(function(c){return c.key==='social';})[0];
+    var list=document.getElementById('social-list');
+    if(!col||!list)return;
+    var items=col.items.filter(function(it){
+      return (socialFilter.platform==='全部'||it.source===socialFilter.platform)&&
+             (socialFilter.place==='全部'||it.place===socialFilter.place);
+    });
+    list.innerHTML=items.length?items.map(card).join('')
+      :'<p class="empty">这个组合今天没有热门，换个地区或平台看看。</p>';
+  }
+  fetch('do-something-data.json',{cache:'no-cache'})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(render)
+    .catch(function(){
+      dateline.textContent='今日版';
+      board.innerHTML='<p class="error">今天的小报没打开成功，刷新一下试试；'+
+        '或者先<a href="index.html">回首页</a>逛逛。</p>';
+    });
+})();
+</script>
+</body>
+</html>
