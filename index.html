@@ -431,6 +431,15 @@ footer{text-align:center;padding:40px 20px 60px;color:var(--mute);font-size:14px
  .yr{text-align:left}.q.m,.q.sd{margin:0}.q.e{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+/* do something globe */
+.dsomething{left:32%;bottom:5%;width:104px;z-index:5;text-decoration:none;text-align:center;--r:-3deg}
+.dsomething svg{filter:drop-shadow(0 7px 7px rgba(60,40,20,.18))}
+.dsomething .glb{transform-origin:50px 46px}
+.dsomething:is(:hover,:focus-visible) .glb{animation:glbspin .9s ease-in-out 1}
+@keyframes glbspin{25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}100%{transform:rotate(0)}}
+.dsomething .dstag{display:inline-block;margin-top:2px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:1px 11px;font-size:12.5px;line-height:1.5;white-space:nowrap;transform:rotate(-2deg);box-shadow:0 3px 7px rgba(60,40,20,.13)}
+@media(max-width:760px){.dsomething{left:auto;right:7%;bottom:auto;top:calc(56% + 330px);width:88px}.dsomething .dstag{font-size:12px;padding:1px 9px}}
+@media(prefers-reduced-motion:reduce){.dsomething:is(:hover,:focus-visible) .glb{animation:none}}
 </style>
 </head>
 <body>
@@ -532,6 +541,24 @@ footer{text-align:center;padding:40px 20px 60px;color:var(--mute);font-size:14px
     <div class="apimg" id="apimg"></div>
     <div class="apb"><button id="no">Decline</button><button id="yes">Accept</button></div>
   </div>
+
+  <a class="d dsomething" href="do-something.html" aria-label="Do something：世界各地的人最近在做什么、读什么、聊什么">
+    <svg viewBox="0 0 100 104" aria-hidden="true">
+      <g class="glb">
+        <circle cx="50" cy="46" r="34" fill="#bcd6e8" stroke="#45423d" stroke-width="2.4"/>
+        <path d="M28 34c4-6 13-8 18-4 4 3 1 8-4 9-4 1-5 5-9 5-5 0-8-5-5-10z" fill="#d9775c"/>
+        <path d="M55 26c6-3 14 0 15 6 1 5-5 7-9 5-3-2-8 1-10-3-2-3 0-7 4-8z" fill="#7fae7a"/>
+        <path d="M40 56c5-2 11 1 11 6 0 6-6 12-10 11-5-1-6-14-1-17z" fill="#7fae7a"/>
+        <path d="M64 52c5-1 10 3 9 8-1 6-9 8-13 4-3-4 0-11 4-12z" fill="#d9775c"/>
+        <ellipse cx="50" cy="46" rx="15" ry="34" fill="none" stroke="#5e8fb8" stroke-width="1.6"/>
+        <path d="M16 46h68M22 30c9 5 47 5 56 0M22 62c9-5 47-5 56 0" fill="none" stroke="#5e8fb8" stroke-width="1.6"/>
+        <circle cx="38" cy="32" r="3" fill="#fbf7ee" opacity=".85"/>
+      </g>
+      <path d="M24 72c7 9 45 9 52 0" fill="none" stroke="#45423d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 82v9M34 96h32M42 91h16" fill="none" stroke="#45423d" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>
+    <span class="dstag">Do something</span>
+  </a>
 
   <div class="modes" role="group" aria-label="桌面排列">
     <button data-m="chaos" aria-pressed="true" aria-label="混乱" data-tip="chaos mode">☕</button>
