@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>今日大事翻译器 · 12月30日午间版</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0a0a0b; --panel:#15171b; --panel2:#1e2126; --ink:#f5f6f8; --muted:#a7adb8;
+    --line:#2c3038; --blue:#f5f6f8; --sky:#9ecbff; --orange:#ff8a3d; --amber:#ffb03d;
+    --chip:#17191d; --good:#9ecbff;
+  }
+  html{font-size:18px}
+  body{margin:0;background:radial-gradient(90% 55% at 50% 0%,#191b1f 0%,var(--bg) 62%);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55;overflow-x:clip}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 10px;min-height:100dvh;
+    display:flex;flex-direction:column}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{font-size:1.4rem;line-height:1.2;margin:0}
+  header .date{font-size:.92rem;color:#b9bfc9;font-weight:700}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(10,10,11,.93);backdrop-filter:blur(6px);
+    padding:10px 0 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;cursor:pointer;color:var(--ink);background:var(--chip);border:1.5px solid var(--line);
+    border-radius:999px;padding:8px 18px;min-height:46px;font-size:1.02rem;font-weight:600}
+  button.on{background:#f5f6f8;border-color:#f5f6f8;color:#111}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  #vToggle{margin-left:auto}
+  .legend{margin-top:7px;font-size:.8rem;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+  .legend b{font-weight:700;color:#fff}
+  .lg-ring{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+  .lg-national{border:2px solid #f5c542;outline:1.5px solid #f5c542;outline-offset:2px;background:#141414;box-shadow:0 0 7px rgba(245,197,66,.85)}
+  .lg-industry{border:3px solid #ffd27a;background:#141414;box-shadow:0 0 7px rgba(255,210,122,.7)}
+  .lg-overseas{display:inline-block;font-style:normal;font-weight:800;font-size:.72rem;line-height:1.25;color:#fff;
+    background:#0b1e3a;border:1.5px solid #4da3ff;border-radius:999px;padding:1px 7px;margin-right:5px;
+    vertical-align:1px;box-shadow:0 0 8px rgba(77,163,255,.5)}
+  .lg-dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+  .lg-pos{border:2px solid #ff453a;background:radial-gradient(circle,#1a0505 42%,rgba(255,69,58,.8) 100%);box-shadow:inset 0 0 5px rgba(255,69,58,.9),0 0 7px rgba(255,69,58,.6)}
+  .lg-neg{border:2px solid #2fe66a;background:radial-gradient(circle,#04170b 42%,rgba(47,230,106,.8) 100%);box-shadow:inset 0 0 5px rgba(47,230,106,.9),0 0 7px rgba(47,230,106,.6)}
+  .lg-neu{border:2px solid #9cafC7;background:radial-gradient(circle,#101318 42%,rgba(156,175,199,.65) 100%);box-shadow:inset 0 0 5px rgba(156,175,199,.7),0 0 6px rgba(156,175,199,.45)}
+  /* bubbles: packed circles, diameter in four score tiers (see diaUnits) */
+  #bubbles{position:relative;flex:1 1 auto;min-height:660px}
+  /* 参考 Crypto Bubbles：近黑底、深色半透明填充、边缘一圈饱和发光描边向内渐弱，白字。
+     颜色映射按 A 股习惯（与参考图欧美习惯相反）：红=对相关板块偏积极，绿=偏负面，灰蓝=中性。
+     --glow 由 render 按市场反应强弱写入：发光越强，市场反应越明显（中性固定偏弱）。 */
+  .bubble{position:absolute;border-radius:50%;color:#fff;text-align:center;--glow:.5;--rgb:156,175,199;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px;min-height:0;
+    border:2px solid rgba(var(--rgb),.85);
+    border-color:rgba(var(--rgb),calc(.5 + var(--glow)*.5));
+    background:radial-gradient(circle at 50% 50%,rgba(var(--rgb),.08) 0%,rgba(var(--rgb),.14) 52%,rgba(var(--rgb),.34) 76%,rgba(var(--rgb),.72) 92%,rgba(var(--rgb),.95) 100%),#0d0d0f;
+    background:radial-gradient(circle at 50% 50%,
+      rgba(var(--rgb),calc(var(--glow)*.07)) 0%,
+      rgba(var(--rgb),calc(var(--glow)*.09)) 52%,
+      rgba(var(--rgb),calc(var(--glow)*.26)) 74%,
+      rgba(var(--rgb),calc(var(--glow)*.62)) 90%,
+      rgba(var(--rgb),calc(var(--glow)*.98)) 100%),#0d0d0f;
+    box-shadow:inset 0 0 20px rgba(var(--rgb),.4),inset 0 0 46px rgba(var(--rgb),.3),0 0 14px rgba(var(--rgb),.35),0 6px 18px rgba(0,0,0,.55);
+    box-shadow:
+      inset 0 0 14px rgba(var(--rgb),calc(var(--glow)*.5)),
+      inset 0 0 34px rgba(var(--rgb),calc(var(--glow)*.22)),
+      0 0 16px rgba(var(--rgb),calc(var(--glow)*.42)),
+      0 6px 18px rgba(0,0,0,.55);
+    animation:bob 6.5s ease-in-out infinite}
+  .bubble>span{position:relative;z-index:1}
+  .bubble:active{transform:scale(.96)}
+  .bubble .ttl{font-weight:800;line-height:1.18;white-space:nowrap;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.75)}
+  .bubble .sector{font-weight:700;line-height:1.35;white-space:nowrap;max-width:96%;color:rgba(255,255,255,.92);
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.26);border-radius:999px;
+    padding:0 5px}
+  /* 钱动了没：白字深底胶囊，箭头文字说明方向，不靠颜色暗示买卖 */
+  .bubble .money{font-weight:800;line-height:1.35;white-space:nowrap;max-width:96%;color:#fff;
+    background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.5);border-radius:999px;
+    padding:0 5px}
+  .bubble .money.still{color:rgba(255,255,255,.58);border-style:dashed;border-color:rgba(255,255,255,.32);background:rgba(0,0,0,.25)}
+  .bubble .period{font-weight:700;line-height:1.3;white-space:nowrap;color:rgba(255,255,255,.78);
+    background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.38);border-radius:999px;padding:0 6px}
+  /* 历史上次日上涨概率签：黑底白边两行小字，在深色泡泡上也醒目；
+     无真实样本的泡泡没有这枚签，不编概率 */
+  .bubble .hist{font-weight:800;line-height:1.25;white-space:nowrap;max-width:97%;color:#fff;
+    background:rgba(0,0,0,.66);border:1.5px solid rgba(255,255,255,.88);border-radius:10px;
+    padding:1px 5px 2px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+  /* 轻轻漂浮：只动几像素，周期和相位在 render 里按泡泡逐个错开 */
+  @keyframes bob{
+    0%,100%{translate:-0.5px -2px}
+    50%{translate:1px 2.5px}
+  }
+  @media(prefers-reduced-motion:reduce){.bubble{animation:none}}
+  /* 方向偏向（A股习惯）：红=偏积极，绿=偏负面，灰蓝=中性/方向不明；非推荐 */
+  .bubble.bias-pos{--rgb:255,69,58}
+  .bubble.bias-neg{--rgb:47,230,106}
+  .bubble.bias-neu{--rgb:156,175,199}
+  /* 消息量级：金圈在红绿发光边外侧，国家政策双金圈、行业政策粗金圈，深底上醒目；
+     泡泡大小仍按评分 */
+  .bubble.lv-national{outline:2px solid #f5c542;outline-offset:6px;
+    box-shadow:
+      inset 0 0 14px rgba(var(--rgb),calc(var(--glow)*.5)),
+      inset 0 0 34px rgba(var(--rgb),calc(var(--glow)*.22)),
+      0 0 0 3px #f5c542,
+      0 0 24px rgba(245,197,66,.6),
+      0 6px 18px rgba(0,0,0,.55)}
+  .bubble.lv-industry{outline:3px solid #ffd27a;outline-offset:3px;
+    box-shadow:
+      inset 0 0 14px rgba(var(--rgb),calc(var(--glow)*.5)),
+      inset 0 0 34px rgba(var(--rgb),calc(var(--glow)*.22)),
+      0 0 20px rgba(255,210,122,.5),
+      0 6px 18px rgba(0,0,0,.55)}
+  .bubble{z-index:1}
+  .bubble.has-overseas{z-index:2}
+  .bubble.lv-national,.bubble.lv-industry{padding-top:10px;z-index:3}
+  /* 顶部徽标行：金色政策徽标与蓝边海外徽标并排压在泡泡上沿，不占标题空间；
+     国家间合作类（中柬双走廊）金圈、金徽标、海外徽标同时保留 */
+  .bubble .badge-row{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:4;
+    display:flex;gap:4px;align-items:center;white-space:nowrap}
+  .bubble .badge{white-space:nowrap;font-weight:800;line-height:1.2;border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+  .bubble .badge.national{background:linear-gradient(180deg,#ffe08a,#f5c542);color:#3a2600;
+    border:1.5px solid #fff0bc;box-shadow:0 0 12px rgba(245,197,66,.65),0 3px 10px rgba(0,0,0,.5)}
+  .bubble .badge.industry{background:#fff7e0;color:#6b4a00;border:2px solid #ffd27a;
+    box-shadow:0 0 10px rgba(255,210,122,.55),0 3px 10px rgba(0,0,0,.45)}
+  /* 海外徽标：深蓝底白字亮蓝边，与红/绿/灰蓝发光边、金圈都分得开 */
+  .bubble .badge.overseas{background:#0b1e3a;color:#fff;border:1.5px solid #4da3ff;padding:1px 7px;
+    box-shadow:0 0 10px rgba(77,163,255,.55),0 3px 10px rgba(0,0,0,.5)}
+  /* list */
+  #list{display:none;flex-direction:column;gap:12px;padding:18px 0 4px}
+  .card{text-align:left;border-radius:18px;background:var(--panel);border:1.5px solid var(--line);
+    padding:16px 18px;width:100%}
+  .card .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .tag{font-size:.85rem;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--panel2);color:var(--sky)}
+  .tag.hot{background:#4a2c10;color:#ffb03d}
+  .tag.lv-national{background:linear-gradient(180deg,#ffe08a,#f5c542);color:#3a2600}
+  .tag.lv-industry{background:#fff7e0;color:#6b4a00;border:1.5px solid #ffd27a}
+  .tag.overseas{background:#0b1e3a;color:#cfe6ff;border:1.5px solid #4da3ff}
+  .tag.hist{background:#000;color:#fff;border:1.5px solid rgba(255,255,255,.75)}
+  .tag.bias-pos{background:rgba(255,69,58,.18);color:#ffb3ab;border:1.5px solid #ff453a}
+  .tag.bias-neg{background:rgba(47,230,106,.14);color:#9fe8c3;border:1.5px solid #2fe66a}
+  .tag.bias-neu{background:var(--panel2);color:#c3cede;border:1.5px solid #9cafc7}
+  .card h3{margin:8px 0 4px;font-size:1.3rem;line-height:1.3}
+  .card p{margin:0;color:var(--muted);font-size:1rem}
+  .card .src{margin-top:8px;font-size:.9rem;color:var(--muted)}
+  /* detail sheet */
+  #sheet{position:fixed;inset:0;z-index:20;display:none}
+  #sheet.open{display:block}
+  #scrim{position:absolute;inset:0;background:rgba(4,8,18,.72)}
+  #panel{position:absolute;left:0;right:0;bottom:0;top:4%;background:#111c33;border-radius:24px 24px 0 0;
+    overflow-y:auto;padding:18px 20px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:760px){#panel{left:50%;right:auto;width:min(760px,94vw);transform:translateX(-50%);top:3%}}
+  #close{position:sticky;top:0;float:right;width:52px;height:52px;border-radius:50%;font-size:1.4rem;padding:0;
+    background:var(--panel2)}
+  #panel h2{font-size:1.7rem;line-height:1.3;margin:10px 60px 8px 0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .meta span{font-size:.92rem;border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--muted)}
+  .meta .st{color:#ffd27a;border-color:#8a6420}
+  .meta .lv-national{background:linear-gradient(180deg,#ffe08a,#f5c542);color:#3a2600;border-color:#f5c542;font-weight:800}
+  .meta .lv-industry{background:#fff7e0;color:#6b4a00;border:2px solid #ffd27a;font-weight:800}
+  .meta .lv-normal{color:var(--muted)}
+  .meta .overseas{background:#0b1e3a;color:#fff;border:1.5px solid #4da3ff;font-weight:800}
+  /* 评分拆解条 */
+  .score-row{display:grid;grid-template-columns:6.2em 1fr 3.4em;gap:6px 12px;align-items:center;
+    padding:9px 0;border-top:1px solid var(--line)}
+  .score-row:first-of-type{border-top:none}
+  .score-row .sl{font-weight:800;font-size:1.02rem}
+  .score-row .sp{text-align:right;font-weight:800;font-size:1.05rem;white-space:nowrap}
+  .score-row .sp small{color:var(--muted);font-weight:600}
+  .score-row .sb{grid-column:1/-1;color:#c9d6f2;font-size:.98rem;margin-top:-2px}
+  .sbar{height:10px;border-radius:99px;background:#0d1526;overflow:hidden}
+  .sbar i{display:block;height:100%;border-radius:99px;background:var(--sky)}
+  .score-row.deduct .sp{color:#ffb03d}
+  .sbar i.neg{background:#ffb03d}
+  .score-total{margin-top:10px;padding-top:10px;border-top:1.5px solid var(--line);
+    font-size:1.08rem;font-weight:800}
+  .score-total small{display:block;color:var(--muted);font-weight:600;font-size:.92rem;margin-top:2px}
+  section.blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px}
+  section.blk h4{margin:0 0 8px;font-size:1.15rem;color:var(--sky)}
+  section.blk p{margin:0;font-size:1.08rem}
+  section.blk p.lead{font-size:1.17rem;font-weight:650;color:#fff;line-height:1.6}
+  #panel .subtitle{margin:-2px 60px 4px 0;color:var(--muted);font-size:1rem}
+  section.blk a{color:var(--sky)}
+  /* 历史上次日上涨概率模块 */
+  section.blk.histblk{border:1.5px solid #3d5a9e;background:linear-gradient(180deg,#1a2949,#16213a)}
+  .prob-big{font-size:1.22rem;font-weight:800;line-height:1.5;color:#fff}
+  .prob-big b{color:#ffd27a;font-size:1.45rem}
+  .hist-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  @media(min-width:640px){.hist-stats{grid-template-columns:repeat(4,1fr)}}
+  .hist-stats div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+  .hist-stats span{display:block;font-size:.86rem;color:var(--muted)}
+  .hist-stats b{font-size:1.18rem}
+  .case-head,.case-row{display:grid;grid-template-columns:5.6em 1fr 4.2em 4.2em 4.2em;gap:4px 8px;align-items:baseline}
+  .case-head{font-size:.84rem;color:var(--muted);margin-top:14px;padding-bottom:2px}
+  .case-row{padding:8px 0;border-top:1px solid var(--line);font-size:.96rem}
+  .case-row .cd2{color:var(--muted);white-space:nowrap}
+  .case-row .num{text-align:right;font-weight:700;white-space:nowrap}
+  .case-head .num{text-align:right}
+  @media(max-width:560px){
+    .case-head,.case-row{grid-template-columns:4.6em 1fr 3.4em 3.4em 3.4em;gap:3px 5px}
+    .case-row{font-size:.84rem}
+  }
+  .hist-note{margin-top:10px;color:#c9d6f2;font-size:.97rem}
+  .chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:1.05rem;font-weight:600}
+  .chain i{font-style:normal;color:var(--amber);font-weight:800}
+  .chain b{background:var(--panel2);border-radius:10px;padding:6px 12px;font-weight:600}
+  .two{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+  .two div{background:var(--panel2);border-radius:12px;padding:12px 14px}
+  .two h5{margin:0 0 6px;font-size:1rem}
+  .two p{font-size:1rem;color:#dbe6ff}
+  /* related stocks */
+  section.stocks{background:linear-gradient(180deg,#1d2c52,#16213a);border:1.5px solid #3d5a9e;
+    border-radius:16px;padding:16px 18px;margin-top:14px}
+  section.stocks h4{margin:0;font-size:1.2rem;color:#ffd27a}
+  section.stocks .note{margin:4px 0 2px;font-size:.92rem;color:var(--muted)}
+  .stk-group{margin-top:12px}
+  .stk-group h5{margin:0 0 2px;font-size:1.02rem}
+  .stk-group.real h5{color:#7dd8a8}
+  .stk-group.weak h5{color:#ffb03d}
+  .stk{padding:9px 0;border-top:1px solid var(--line)}
+  .stk:first-of-type{border-top:none}
+  .stk .nm{font-weight:800;font-size:1.12rem}
+  .stk .cd{color:var(--muted);font-size:.95rem;margin-left:8px;letter-spacing:.04em}
+  .stk .mv{float:right;font-weight:700;font-size:.98rem}
+  .stk .mv.up{color:#ff7a6b}.stk .mv.down{color:#3ddc97}
+  .stk .why{color:#c9d6f2;font-size:1rem;margin-top:1px}
+
+  /* ETF sheet */
+  .etf-lead{font-size:1.12rem;margin:6px 0 0}
+  .etf-legend{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+  @media(min-width:640px){.etf-legend{grid-template-columns:1fr 1fr}}
+  .etf-legend div{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:1rem}
+  .etf-legend b{color:var(--amber)}
+  .flow-group{margin-top:16px}
+  .flow-group h4{margin:0 0 4px;font-size:1.22rem}
+  .flow-group.in h4{color:#3ddc97}.flow-group.out h4{color:#ff9d8a}
+  .flow-head,.flow-row{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center}
+  .flow-head{font-size:.88rem;color:var(--muted);padding:6px 0 2px}
+  .flow-row{padding:10px 0;border-top:1px solid var(--line)}
+  .flow-row .code{font-weight:800;font-size:1.14rem;letter-spacing:.02em}
+  .flow-row .sec{color:#c9d6f2;font-size:1rem;margin-left:8px}
+  .flow-row .amt{font-weight:800;font-size:1.1rem;text-align:right;white-space:nowrap}
+  .flow-row .px{font-weight:700;text-align:right;white-space:nowrap;min-width:74px}
+  .px.up{color:#ff7a6b}.px.down{color:#3ddc97}
+  .bar{grid-column:1/-1;height:8px;border-radius:99px;background:#0d1526;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .in .bar i{background:#2fbf8f}.out .bar i{background:#e0654f}
+  .link-row{padding:11px 0;border-top:1px solid var(--line)}
+  .link-row:first-of-type{border-top:none}
+  .link-row .map{font-weight:800;font-size:1.08rem}
+  .link-row .map i{font-style:normal;color:var(--amber);padding:0 4px}
+  .link-row p{margin:2px 0 0;color:#c9d6f2;font-size:1rem}
+  .srcline{margin-top:18px;font-size:.98rem;color:var(--muted)}
+  .srcline a{color:var(--sky);display:inline-block;padding:8px 0;min-height:36px}
+  /* 详情页浅色：长文阅读优先，白底深字（首页保持近黑发光泡泡） */
+  #panel{background:#f6f7f9;color:#1a2233}
+  #close{background:#e8ebf0;color:#1a2233;border-color:#d3d9e2}
+  #panel h2{color:#111827}
+  #panel .subtitle{color:#5b6678}
+  .meta span{border-color:#d3d9e2;color:#47536b;background:#fff}
+  .meta .st{color:#8a5a00;border-color:#e3b959;background:#fff8e6}
+  .meta .lv-normal{color:#47536b}
+  section.blk{background:#fff;border-color:#dde3ec}
+  section.blk h4{color:#1458b8}
+  section.blk p.lead{color:#111827}
+  section.blk a{color:#1458b8}
+  section.blk.histblk{border-color:#b9cdf2;background:linear-gradient(180deg,#eef4ff,#fff)}
+  .prob-big{color:#111827}
+  .prob-big b{color:#9a6200}
+  .hist-stats div{background:#eef2f8}
+  .hist-stats span{color:#5b6678}
+  .case-head{color:#66738c}
+  .case-row{border-top-color:#e2e8f2}
+  .case-row .cd2{color:#66738c}
+  .hist-note{color:#3d4a63}
+  .score-row{border-top-color:#e2e8f2}
+  .score-row .sb{color:#3d4a63}
+  .score-row .sp small{color:#66738c}
+  .sbar{background:#e5eaf2}
+  .sbar i{background:#2f7de1}
+  .score-row.deduct .sp{color:#b45309}
+  .score-total{border-top-color:#d3d9e2}
+  .score-total small{color:#5b6678}
+  .chain i{color:#d97706}
+  .chain b{background:#eef2f8;color:#1a2233}
+  .two div{background:#f1f4f9}
+  .two p{color:#2b3850}
+  section.stocks{background:linear-gradient(180deg,#fffaf0,#fff);border-color:#ecd9a8}
+  section.stocks h4{color:#8a5a00}
+  section.stocks .note{color:#66738c}
+  .stk-group.real h5{color:#0f7a45}
+  .stk-group.weak h5{color:#b45309}
+  .stk{border-top-color:#e8e2d2}
+  .stk .cd{color:#66738c}
+  .stk .mv.up{color:#d92d20}.stk .mv.down{color:#0f9d58}
+  .stk .why{color:#3d4a63}
+  .etf-legend div{background:#f1f4f9}
+  .etf-legend b{color:#b45309}
+  .flow-group.in h4{color:#0f7a45}.flow-group.out h4{color:#c2410c}
+  .flow-head{color:#66738c}
+  .flow-row{border-top-color:#e2e8f2}
+  .flow-row .sec{color:#3d4a63}
+  .px.up{color:#d92d20}.px.down{color:#0f9d58}
+  .bar{background:#e5eaf2}
+  .link-row{border-top-color:#e8e2d2}
+  .link-row .map i{color:#d97706}
+  .link-row p{color:#3d4a63}
+  .srcline{color:#5b6678}
+  .srcline a{color:#1458b8}
+  footer{margin-top:8px;color:var(--muted);font-size:.85rem;text-align:center}
+  footer p{margin:0}
+  @media(max-width:560px){
+    html{font-size:17px}
+    .wrap{padding:10px 10px 8px}
+    header{gap:4px 10px}
+    h1{font-size:1.22rem}
+    header .date{font-size:.84rem}
+    .controls{padding:7px 0 6px}
+    .row{gap:5px;flex-wrap:wrap}
+    .row button{flex:1 1 auto;padding:6px 7px;font-size:.9rem;white-space:nowrap;min-height:38px}
+    .hide-m{display:none}
+    .row button[data-cat="冷门关联"]{flex:1.4 1 auto}
+    .legend{font-size:.74rem;gap:3px 9px;margin-top:5px}
+    #bubbles{min-height:668px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>今日大事</h1>
+    <span class="date">12月30日午间版 · 泡越大评分越高<span class="hide-m"> · 白边签是历史上次日上涨概率，点开看样本</span></span>
+  </header>
+
+  <div class="controls">
+    <div class="row" id="cats" role="group" aria-label="按类别筛选">
+      <button data-cat="全部" class="on">全部</button>
+      <button data-cat="大政策">大政策</button>
+      <button data-cat="海外" title="只看海外消息：事件主体或发生地在境外">海外</button>
+      <button data-cat="政策">政策</button>
+      <button data-cat="产业">产业</button>
+      <button data-cat="冷门关联">冷门关联</button>
+      <button data-cat="短线">短线</button>
+      <button data-cat="长线">长线</button>
+      <button data-cat="高概率" title="历史上次日上涨概率不低于60%（样本见详情）">高概率</button>
+      <button id="vToggle" aria-label="切换到列表视图">列表</button>
+    </div>
+    <div class="legend" aria-label="消息量级图例">
+      <span><i class="lg-dot lg-pos"></i><b>红光</b>=对相关板块偏积极</span>
+      <span><i class="lg-dot lg-neg"></i><b>绿光</b>=偏负面</span>
+      <span><i class="lg-dot lg-neu"></i><b>灰蓝光</b>=中性/方向不明</span>
+      <span><b>发光越强</b>=市场反应越明显，非推荐</span>
+      <span><i class="lg-ring lg-national"></i><b>金色双圈</b>=国家政策</span>
+      <span><i class="lg-ring lg-industry"></i><b>金色粗圈</b>=行业政策</span>
+      <span><i class="lg-overseas">海外·地区</i><b>蓝边徽标</b>=海外消息，事件主体/发生地在境外，点「海外」只看这类</span>
+      <span><b>白边签</b>=历史上次日上涨概率·样本数，无签=样本不足不显示</span>
+    </div>
+  </div>
+
+  <div id="bubbles"></div>
+  <div id="list"></div>
+
+  <footer>
+    <p>公开信息整理，不构成投资建议 · 历史上次日上涨概率=同类事件后相关板块次日上涨次数÷样本数，不是预测明天、不保证涨跌</p><p style="margin-top:8px"><button id="scanBtn" style="min-height:44px;padding:6px 18px;font-size:.95rem">本期扫描范围 · 概率口径 · 更正记录</button></p>
+  </footer>
+</div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div id="scrim"></div>
+  <div id="panel">
+    <button id="close" aria-label="关闭">✕</button>
+    <div id="dBody"></div>
+  </div>
+</div>
+
+<script>
+var ITEMS=[
+{id:1,cat:"海外",heat:5,title:"芯片管制法1月1日成法，韩股封关先跌",short:"限制先进AI芯片对华出售的法案将不经签字于1月1日成为法律；12月30日韩国封关日KOSPI开盘跌1.49%，SK海力士、三星领跌，日经跌0.31%。",
+ src:"CNBC（12月29日）· 中国基金报（12月30日开盘）",time:"12月29–30日",status:"多源一致，实施细则未出",url:"https://news.ai-si.link/items/w6oq91xg167cy4915dbi2itsz/original",
+ what:"美国限制向中国出售英伟达Blackwell等先进AI芯片的法案，要求部分芯片出口通知国会、货运配备位置核验；总统表示不会签字，法案仍将于2027年1月1日自动成为法律。中方表示将采取反制，具体措施未公布，稀土被报道点名为潜在施压点，相关管制暂停期1月10日到期。今晨日韩先反应：KOSPI开盘跌1.49%报5160.62点，SK海力士跌约3%、三星电子跌约2%；日经225跌0.31%报60564.52点。韩国12月30日是今年最后一个交易日，长假前避险叠加除息，跌幅被放大。",
+ chain:["先进芯片进口受限","国产替代预期升温","反制悬念指向稀土","日韩供应链先被定价"],
+ why:"绕一下：同一件事有两面。一面是国产替代——买不到的要自己造，国内设备、材料、算力芯片的市场空间被认为会扩大；另一面是摩擦升级——若反制落在稀土，全球磁体供应先紧张。日韩今天跌，不是因为它们被管制，而是它们深度嵌在AI供应链里，细则和豁免清单没出之前，先按不确定性打折。",
+ market:"12月29日费城半导体指数跌1.94%，美光跌超4%，纳斯达克中国金龙指数跌3.79%。A股30日三大指数集体低开（沪指-0.26%、深成指-0.42%、创业板指-0.43%），贵金属跌幅居前。午间完整板块数据本期未拿到，不编数字。",
+ real:"真相关：半导体设备、材料、国产算力芯片，以及有稀土开采冶炼业务的公司。蹭概念：只做组装分销、名字带「芯」但收入与芯片无关的公司。看年报里这块业务占收入多少。",
+ watch:"实施细则与豁免范围；中方反制清单；1月10日稀土暂停到期是否续期；英伟达等公司表态。",
+ wrong:"若细则留有较大豁免或出现缓和安排，替代与反制的紧迫感都会下降，靠消息冲高的股票容易回吐。",
+ extra:'<br>核实出处：<a href="https://bau.com.hk/web/article/1587742539090636800/web/content_1587742539090636800.html" target="_blank" rel="noopener">中国基金报：韩日股市开盘双双下挫（12月30日）</a>'},
+{id:2,cat:"产业",heat:5,title:"网安涨停潮第二天：订单预期与个股公告分化",short:"公安部提示银企直联异常划款风险后网安大涨；但涨停股永信至诚29日晚公告实控人被留置，天融信提示AI安全收入尚小。",
+ src:"同花顺iNews · 每日经济新闻",time:"12月29日晚–30日早",status:"多源一致，个股公告已证实",url:"https://news.10jqka.com.cn/20261230/c683401499.shtml",
+ what:"12月29日公安部刑侦局提示：多家支付机构银企直联端口出现异常，已有企业账户资金被转走，发现异常划款要断开通道、联系银行止付并报警；报道称异常多从企业侧办公和财务系统进入，银行核心系统本身未被突破。路透此前援引知情人士称三大行计划2027年网安支出提高约10%–15%。但个股层面出现分化：29日20CM涨停的永信至诚当晚公告，实际控制人、董事长蔡晶晶被有关监察机关留置，公司称控制权未变、经营正常；天融信29日盘后提示AI安全业务处于初期、暂未形成大规模收入。",
+ chain:["企业资金出事","银行企业加预算排查","网安订单预期升温","个股公告决定谁掉队"],
+ why:"绕一下：需求是「损失规避型」支出，决策链比平时短；但预算总盘子涨10%–15%不等于每家公司收入都涨，订单要交付验收才确认收入。更重要的是第二天开始分化：板块逻辑再强，也盖不住个股自己的公告——这正是公司层扫描的意义。",
+ market:"12月29日网络安全概念涨4.82%、后量子加密涨7.55%，奇安信、云涌科技、永信至诚20CM涨停，天融信10天6板。30日早盘指数低开，网安延续与否要看盘面，不能把昨日涨停当今日保证。",
+ real:"真相关：主营网络安全产品、加密设备、安全服务的公司。蹭概念：普通软件外包或只因名字沾边被拉涨的公司。分辨：年报安全业务收入占比、客户里有没有银行和大型企业。",
+ watch:"三大行2027年网安招标与中标名单；异常划款事件官方核实结论；永信至诚后续披露；涨停公司订单公告。",
+ wrong:"若银行预算只是计划、订单迟迟不落地，或事件影响被证实有限，题材会降温；连板多日后追高风险大于事件本身价值。",
+ extra:'<br>核实出处：<a href="https://www.nbd.com.cn/articles/2026-12-29/4690695.html" target="_blank" rel="noopener">每日经济新闻：永信至诚涨停当晚披露实控人被留置（12月29日21:17）</a>'},
+{id:3,cat:"政策",heat:5,title:"2027两新补贴：只补新能源，家电数码退出",short:"报废换新能源补12%最高2万、置换8%最高1.5万、首次直接新购6%最高1.3万；燃油车、家电、手机退出中央补贴。百度、知乎热榜均居前。",
+ src:"财新网 · 百度/知乎热榜（12月30日晨）",time:"12月29日晚发布",status:"已证实（官方文件）",url:"https://economy.caixin.com/2026-12-29/102520289.html",
+ what:"发改委、财政部12月29日印发2027年大规模设备更新和消费品以旧换新通知。汽车三档：报废购新能源乘用车或新能源皮卡补12%最高2万元，置换补8%最高1.5万元，无旧车直接新购补6%最高1.3万元（首次）。燃油乘用车不再补贴。消费品只剩新能源车、家庭安全节能适老改造与清洁机器人（扫地、擦窗机器人补15%最高500元）、北方煤改气壁挂炉。家电数码退出中央清单。另有六部门同日将4项贷款贴息延续至2027年底。今晨百度热搜「2027年汽车国补来了 燃油车出局」、知乎热榜第一均为此事。提醒：2026年补贴消费行为12月31日24时截止，申请可到1月10日。",
+ chain:["补贴向新能源集中","无旧车也能拿补贴","家电数码靠厂商地方活动","年底催单、1月分化"],
+ why:"绕一下：这不是简单延续，是结构挪移。汽车托底更实，家电数码要面对退坡——2026年靠补贴冲的销量，2027年靠产品力和厂商自掏腰包。扫地机器人首次入选金额小、信号明确：补贴往家庭智能硬件试探。年底截止日还会把1月需求提前到这两天，12月销量好看不等于景气上行。",
+ market:"文件29日晚发布，30日早盘指数低开，尚无能单独归因的板块涨跌。验证在2027年一季度新能源销量结构、皮卡销量和家电零售数据。",
+ real:"真相关：新能源整车（尤其有皮卡的）、扫地机器人厂商；家电数码龙头是退出受影响一方，也算真相关只是方向相反。蹭概念：产品不在三类清单里的公司。",
+ watch:"各地细则与申领方式；1月新能源与皮卡销量；家电厂商是否自掏腰包延续优惠；清洁机器人申领量。",
+ wrong:"若地方与厂商补贴补上家电缺口，退坡冲击小于预期；若新能源申领门槛高、到账慢，托底也要打折。",
+ extra:'<br>核实出处：<a href="https://ideaflow.top/hotSearch" target="_blank" rel="noopener">12月30日晨热榜聚合：百度、知乎、头条榜首均为两新政策</a> · <a href="https://sc.stock.cnfol.com/meiribidu/20261230/32457071.shtml" target="_blank" rel="noopener">中金在线：12月30日四大证券报头条（贷款贴息延续等）</a>'},
+{id:4,cat:"海外",heat:4,title:"美债拍卖遇冷：尾差三年最大，美元冲106.8",short:"440亿美元7年期美债得标利率4.985%、尾差1.5个基点创三年新高，投标倍数2.296为五年最低；美元指数收106.79，金价跌1.43%报3542.71美元。",
+ src:"华尔街见闻（12月29日23:29）",time:"12月29日（美东）",status:"多源一致",url:"https://wqu.guru/newshub?sort=live&source=%E5%8D%8E%E5%B0%94%E8%A1%97%E8%A7%81%E9%97%BB%EF%BC%88RSS%EF%BC%89&topic=invest",
+ what:"12月29日美国财政部完成440亿美元7年期国债标售：得标利率4.985%，尾部利差1.5个基点、创2023年12月以来新高；投标倍数2.296、五年最低；间接竞标（多为海外买家）获配50.53%、创2021年2月以来新低，一级交易商被迫承接15.46%。此前2年、5年期拍卖也都出现尾差，三场合计1830亿美元。10年期美债收益率盘中冲5.105%、收约5.06%；美元指数收涨0.35%报106.79、创22个月新高；现货黄金跌1.43%报3542.71美元。市场定价美联储1月加息概率约85%，12月31日凌晨公布12月会议纪要。",
+ chain:["美债供给没人接","收益率与美元一起冲高","黄金等无息资产承压","全球资金更愿留在美国"],
+ why:"绕一下：拍卖遇冷说的不是美国还不起钱，是「这个价格买家不想要」——要加息补偿才肯接。收益率和美元一起高，对A股是抽水压力；黄金不生息，利率越高持有成本越大，所以地缘紧张这两天金价反而跌，利率压过避险。出口企业换汇相对受益，美元负债多的航空成本上升。",
+ market:"12月29日美股三大指数收跌（道指-0.05%、标普-0.34%、纳指-0.61%），芯片领跌。A股30日低开、贵金属跌幅居前，金价下跌已传导到黄金股。人民币中间价29日报6.7002反而上调，汇率暂时稳得住。",
+ real:"真相关：金矿开采公司、海外收入占比高的出口企业、美元负债多的航空公司。蹭概念：黄金首饰零售赚加工费，金价大跌时库存可能减值，和金矿是两门生意。",
+ watch:"12月31日凌晨美联储会议纪要；10年期收益率能否站稳5%上方；下一次美债拍卖间接竞标比例；金价3500美元支撑。",
+ wrong:"若会议纪要偏鸽、加息预期回落，美元与金价方向都会反过来。按「必加息」做的判断，错的概率不低。"},
+{id:5,cat:"产业",heat:4,title:"京东涅槃计划：五年采购300万台机器人",short:"刘强东内部启动涅槃计划保一线岗位：签约120多所学校、建80个机器人产业基地；未来五年采购300万台机器人、100万台无人车、10万架无人机。",
+ src:"IT之家（12月29日）",time:"12月29日",status:"多源一致（企业披露口径）",url:"https://www.ithome.com/1/049/324.htm",
+ what:"12月29日京东在宿迁布局智能体、机器人、无人车、无人机四大全球运控中心，与已有全球客服、培训中心组成六大中心。CEO许冉表示刘强东今年内部启动「涅槃计划」，目的是在AI与机器人浪潮中尽最大努力保住一线员工岗位：已签约120多所学校分批培训，计划建80个机器人产业基地、10个培训认证中心。未来五年以JoyAI、具身智能、六大中心为物理AI三驾马车，采购300万台机器人、100万台无人车、10万架无人机，采集超千万小时具身智能数据。六大中心已带动超10万人就业、培训超百万人次，创造智能体训练师、机器人遥操工程师、无人机飞手等近20类新岗位。计划6月已在论坛透露，12月29日是拿出中心与数字。",
+ chain:["设备采购规模披露","机器人无人车供应链订单预期","一线岗位转岗培训","物流客服外包被重新定价"],
+ why:"绕一下：保岗承诺要按转岗兑现核，不能按培训人次核——培训了多少人，和多少人真转到新岗位、收入有没有降，是两本账。投资传导在另一头：300万台机器人、100万台无人车是五年采购意向，谁能进供应链、单价多少、交付节奏如何，才决定订单落到哪家上市公司。意向不等于合同。",
+ market:"消息29日发布，尚无能单独归因的板块涨跌；京东为港股/美股上市，A股传导在机器人、无人车零部件与物流板块的情绪面。把采购意向直接算成某家公司收入，是这条最容易踩的坑。",
+ real:"真相关：机器人本体与核心零部件、无人车感知与线控、物流自动化公司，且要查是否真与京东有合作披露。蹭概念：职业培训、人力资源公司只因「培训」二字被归入——签约的是学校，不是它们。",
+ watch:"京东后续采购招标与中标名单；转岗人数与岗位收入的披露口径；80个基地的落地进度；其他电商物流企业是否跟进同类计划。",
+ wrong:"若采购节奏慢于披露、或以自研和非上市供应商为主，A股供应链的订单想象会落空；转岗若停留在培训人次，保岗叙事也会被质疑。"},
+{id:6,cat:"市场",heat:5,title:"今日多数股票下跌：926涨、4288跌",short:"12月30日11:25左右全A约926只上涨、4288只下跌，下跌占八成；沪指盘中仅微涨，指数和个股明显背离。钱集中在网安等少数方向。",
+ src:"新浪行情全A涨跌家数 · 东方财富涨跌停池（盘中口径）",time:"12月30日11:25左右",status:"盘中数据，收盘会变",url:"https://m.jrj.com.cn/madapter/stock/2026/12/30092859707360.shtml",
+ what:"12月30日上午11:25左右，全A约5307只股票中926只上涨、4288只下跌、93只平盘，下跌占约81%。东方财富涨跌停池11:26左右显示涨停28只、跌停25只。指数却没有跌这么多：上午盘中沪指约涨0.07%，深成指跌约0.54%，创业板指跌约0.67%。开盘时三大指数集体低开，贵金属、造纸、CPO等板块跌幅居前；网络安全概念逆势走强，中新赛克、榕基软件、吉大正元、电科数字、中安科等进入涨停池。今天还是年末出金日：想在元旦前把卖股的钱取出来，今天是最后一个能卖出并在节前可取的日子，这类日历效应可能给下午增加抛压——这是可能的解释，不是已证实的下跌原因。",
+ chain:["指数小跌","八成个股下跌","钱集中在少数板块","普通持仓大概率是绿的"],
+ why:"绕一下：指数是按市值加权的，大公司股价稳住，指数就跌得少；小股票跌得多，指数上看不出来。所以今天只看指数会误判体感——随机拿一只股票，上午下跌的概率约八成，普通持仓今天大概率是绿的，不一定是选股出了问题。钱集中在网安等少数方向，没在这个方向里，就感受不到热点。这条直接回答今天账户为什么绿，比年度总结型消息对今天的判断更有用。",
+ market:"和昨天正好反过来：12月29日全市场3472只上涨、1954只下跌，超3400只个股收涨；今天上午变成926涨、4288跌。涨停28只也明显少于昨天的60只（财联社剔ST口径，含ST为69只），口径不同只看方向：赚钱效应一天之内明显收缩，跌停25只则没有同步放大到失控。",
+ real:"相对抗跌的防御板块示例：银行、煤炭、公用事业，逻辑是现金流和股息相对稳定、波动通常小于题材股——这是板块特性示例，非推荐，今天是否真抗跌要看收盘。另一头要分清：指数小跌掩盖不了个股风险，上午跌停的绿地控股、永泰能源、中公教育都有各自的退市或经营风险提示，拿指数安慰自己没用。蹭概念式误读还有一种：看到涨停池有28只就以为市场热闹，忽略4288只在跌。",
+ watch:"今日收盘涨跌家数是否修复；下午出金抛压是否加重；12月31日和元旦后第一个交易日广度能否回升；网安涨停能否延续；跌停家数是否扩散。",
+ wrong:"若下午广度快速修复、收盘涨跌家数接近，上午就只是盘中波动，这条的判断要收回；反之若元旦后广度持续弱，就不能只用出金日解释，要重新看资金面。",
+ extra:'<br>核实出处：<a href="https://tw.tradingview.com/news/gelonghui:68b37fddaacdf:0/" target="_blank" rel="noopener">格隆汇：12月30日网络安全概念股再度走强、多股涨停</a> · 涨跌家数为11:25左右盘中口径，涨跌停为东方财富池11:26左右口径，收盘数字会变'},
+{id:7,cat:"海外",heat:4,title:"欧洲：26国呼吁克制，气储只有54.8%",short:"欧盟26国就古巴局势呼吁最大限度克制；1月1日起俄液化天然气长期合同进口禁令生效，欧盟气储54.8%、比五年均值低约19个百分点。",
+ src:"欧盟对外行动署（EEAS）声明",time:"12月28日声明 · 气储12月27日",status:"已证实（官方声明+行业数据）",url:"https://www.eeas.europa.eu/eeas/us-cuba-statement-high-representative-latest-developments-0_en",
+ what:"12月28日欧盟外交与安全政策高级代表卡拉斯发表声明，获27国中26国支持，呼吁各方最大限度克制、维护国际法；斯洛伐克未加入，其总理同日在莫斯科会谈。能源日历更关键：欧盟对俄液化天然气长期合同进口禁令2027年1月1日起适用，管道气长期合同禁令在2027年9月。而欧盟天然气库存12月27日只有54.8%满，德国45.4%，比五年均值约73%低近19个百分点，为2021年以来同期低位。欧洲今晨热榜另有俄导弹因技术故障误入芬兰领空的讨论，属安全议题、暂无能源传导证据，不并入判断。",
+ chain:["俄气进口再收紧","气储偏低靠液化天然气补","欧洲气价与化工成本承压","液化天然气船和设备订单受关注"],
+ why:"绕一下：声明对A股是情绪面，真正传导的是气。库存薄加禁令生效，1–2月只要来寒潮，欧洲就得在现货市场抢液化天然气，气价易跳；欧洲化工成本高，中国化工出口竞争力相对变强；全球液化天然气运输与液化设备需求被托住。反过来气价真大涨，中国进口气成本也被抬高，是双刃剑。",
+ market:"12月28日欧洲基准气价在四个月低位附近，库存抽取放缓、到货稳定，市场暂未把气储低定价成危机——风险在1–2月天气，不在今天。",
+ real:"真相关：造液化天然气船的造船企业、液化与储运设备公司、出口型化工企业。蹭概念：名字带「欧」但主营与欧洲能源无关的公司。查订单里液化天然气业务占比、化工出口占比。",
+ watch:"1月欧洲气温与库存抽取速度；禁令执行情况；气价是否脱离四个月低位；造船厂液化天然气船新订单。",
+ wrong:"若1–2月欧洲偏暖、到货充足，气价继续低位，气储低就只是数字；传导链要等寒潮验证，没来之前别提前下重注。",
+ extra:'<br>核实出处：<a href="https://oilprice.com/Latest-Energy-News/World-News/European-Gas-Prices-Near-Four-Month-Low-as-Stock-Draws-Slow.html" target="_blank" rel="noopener">OilPrice：欧盟气储54.8%（12月28日）</a>'},
+{id:8,cat:"海外",heat:4,title:"拉美分裂，霍尔木兹油轮遇袭推油价",short:"古巴与美国断交后巴西墨西哥谴责、阿根廷哥伦比亚支持；中东霍尔木兹两艘油轮在阿曼附近遇袭，布伦特盘中冲90美元上方后回落至89.37美元结算。",
+ src:"综合报道（12月28–29日）",time:"12月28–29日",status:"多源一致，袭击责任未明",url:"https://migonews.com/2026/12/28/latin-american-leaders-divided-over-us-strike-cuba/",
+ what:"美军打击哈瓦那军事设施后古巴宣布与美国断交。拉美迅速站队：巴西以最强烈措辞谴责、墨西哥坚决反对并承诺人道援助、乌拉圭反对；阿根廷、哥伦比亚总统公开支持美方。安理会12月29日开紧急会议。中东同日添变量：英国海上贸易行动办公室称两艘油轮12月28日在霍尔木兹海峡阿曼附近被不明投射物击中，一名船员受伤，无人宣称负责；美军称摧毁一艘疑似布雷的伊朗无人艇。布伦特29日盘中一度涨超1%至90美元上方，结算却跌0.87%报89.37美元/桶。",
+ chain:["拉美政治分裂加深","霍尔木兹航运风险升温","石油与矿产供给预期受扰","铜锂资源国站队影响贸易"],
+ why:"绕一下：古巴本身与全球经济联系小，要看的是拉美资源地图——巴西石油、智利秘鲁铜、智利阿根廷锂、墨西哥出海建厂。各国对美态度分化，关税、矿产出口、投资审查风险就此拉开。霍尔木兹是另一条线：油轮遇袭先推保险和运价，油价盘中冲高又回落，说明市场暂时按「单次事件」定价；若袭击重复，传导会快得多。美国战略石油储备12月25日降至2.557亿桶、为1982年以来低位，缓冲垫变薄。",
+ market:"12月29日巴西股市涨约0.8%（石油股带动），墨西哥小跌，汇率基本持平；油价不涨反跌。没有出现供给恐慌。",
+ real:"真相关：在南美有铜、锂、油气资产的中国矿业公司，在墨西哥有产能的出海制造企业，以及油气开采公司。蹭概念：名字带「美」但业务与拉美中东无关的公司。",
+ watch:"安理会后续与美方是否再有行动；霍尔木兹袭击是否重复、油轮保险费率；巴西墨西哥对美关税谈判；铜锂出口政策。",
+ wrong:"若局势降温、袭击不重复，站队表态只是外交辞令；反之若制裁或袭击扩大到石油矿产供给，传导会快得多。",
+ extra:'<br>核实出处：<a href="https://m.bjnews.com.cn/detail/1798499964129213.html" target="_blank" rel="noopener">新京报（引新华社）：古巴宣布与美国断交</a> · <a href="https://omnibrief.news/story/oil-edges-up-hormuz-attacks-20261229/" target="_blank" rel="noopener">霍尔木兹油轮遇袭与油价（12月29日）</a>'},
+{id:9,cat:"海外",heat:4,title:"澳大利亚：稀土股大涨，维州40℃山火",short:"12月29日ASX稀土股领涨，Lynas收涨3.6%、Arafura涨6.9%，市场押注反制预期；维多利亚州多地超40℃、50多处火情、约3万人停电。",
+ src:"Samso市场收盘综述",time:"12月29日收盘",status:"多源一致",url:"https://www.samso.com.au/post/asx-today-tuesday-29-december-2026",
+ what:"12月29日ASX200涨0.57%报9078点连涨七日，稀土股最扎眼：Lynas盘中涨超5%、收涨3.60%报16.69澳元，Iluka涨2.51%，Arafura涨6.90%，交易员在押注中国可能以限制稀土供应反制芯片管制；铁矿石巨头则跌，Fortescue跌3.33%。天气方面维多利亚州29日多地超40℃，米尔迪拉达44.9℃，全州50多处火情、约3万人停电，晚间警报已降级。",
+ chain:["芯片管制→反制预期","海外稀土股先涨","中国稀土价格与股价被盯","山火停电扰动局部供给"],
+ why:"绕一下：澳大利亚是中国铁矿石、锂矿重要来源，又是海外稀土主要产地。Lynas涨的不是自身业绩，是「中国可能收紧稀土」的预期——这会抬高全球稀土价格预期，中国稀土公司利润预期跟着重估。山火停电影响维州本地电力物流，对矿产出口直接冲击有限，别把两件事混成一件。",
+ market:"ASX200红盘内里是稀土涨、铁矿跌，材料板块独跌。A股稀土概念29日同步调整，两边定价不一致：海外交易反制预期，国内还没跟。",
+ real:"真相关：中国稀土开采冶炼、磁材公司，以及在澳有锂矿铁矿资产的公司。蹭概念：名字带「澳」但主营与矿业无关的公司。查稀土或锂矿收入占比和矿山所在地。",
+ watch:"中方反制是否落地、稀土出口政策；稀土价格是否跟涨；维州火情与停电恢复；铁矿石价格与发运数据。",
+ wrong:"若反制不涉及稀土或价格不跟涨，靠预期冲高的股票回落很快；山火若蔓延到矿区港口，供给逻辑才需重估。",
+ extra:'<br>核实出处：<a href="https://rainymap.com/catastrophic-fire-danger/" target="_blank" rel="noopener">维多利亚州极端火险与停电（12月29日）</a>'},
+];
+var ITEMS2=[
+{id:10,cat:"产业",heat:3,title:"物理AI工业仿真：千倍加速走出演示",short:"物原科技发布通用物理基础模型TensorAxiom：12个领域30项仿真任务达工业级精度、约千倍加速，汽车气动12轮优化只用5分54秒并做实物风洞验证。",
+ src:"量子位（12月28日）",time:"12月23日发布 · 28日报道",status:"企业披露口径，待客户验证",url:"https://qwenai.site/articles/23377",
+ what:"物原科技12月23日发布通用物理基础模型TensorAxiom，从八类基本物理机制出发，用超一亿个仿真样本、100多万种三维几何预训练。企业披露：已在具身智能、飞机气动、半导体制造、储能、地下勘探等12个领域30项任务达到工业级精度，仿真速度最高约传统数值求解器1000倍；与大模型协同的10项工程设计任务均在20分钟内完成闭环优化。汽车气动实验中5分54秒跑完12轮迭代，阻力预测降16.19%、经OpenFOAM复核总阻力降14.89%，优化前后车模还造出来送进真实风洞。需说明：与海外对照实验是否完全可比，取决于车型工况与验证协议，报道已标注待核实。",
+ chain:["仿真从数天压到分钟","设计迭代次数大增","工业软件与算力需求重估","机器人训练环境更便宜"],
+ why:"绕一下：物理AI从演示走向工位，卡点一直是验证——设计生成快，验证跟不上。仿真加速千倍，等于工程师一天能试的方案从几个变几百个。钱先流向三处：工业软件（CAD/CAE）、算力与数据、以及能把模型嵌进研发流程的服务商。但企业披露的精度和加速是自测口径，进没进车企航企的正式流程、续费多少，才是收入证据。",
+ market:"发布一周内尚无能单独归因的板块涨跌，属产业趋势而非盘面消息。京东同日披露物理AI三驾马车与千万小时具身数据（见京东泡泡），两条线互相印证方向，但不能互相证明收入。",
+ real:"真相关：工业设计仿真软件、EDA、工程计算服务公司。蹭概念：做语音聊天、营销文案的AI公司——同叫AI，与物理仿真不是一门生意。查产品是否真用于工程研发流程。",
+ watch:"车企、航企、半导体客户的付费与续费披露；第三方精度评测；传统工业软件巨头的跟进产品；算力成本是否随加速下降。",
+ wrong:"若精度在客户真实工况下打折、或传统求解器复核仍不可省，加速的价值会大打折扣；演示到采购之间隔着认证周期。"},
+{id:11,cat:"冷门关联",heat:3,title:"固态电池窗口：量产筹备遇上免税期",short:"丰田称全固态电池进入生产筹备、目标2027–2028年落地，宁德比亚迪瞄准2027年小批量；同时固态钠离子免消费税至2028年底，液态锂电税率2027年9月升至4%。",
+ src:"界面新闻/东方财富（12月24日）· 财政部公告2026年第20号",time:"12月22–24日披露",status:"多源一致，量产为企业目标",url:"https://finance.eastmoney.com/a/202612243963176852.html",
+ what:"丰田12月22日通过官方媒体披露：全固态电池通过新材料与结构设计大幅抑制电芯膨胀，研发符合原定计划，已进入生产筹备及产线工艺建设，目标2027–2028年商业化，首批优先跑车、商用车、无人机等高溢价场景，初期小批量、成本是挑战。国内宁德时代推进20Ah试验电芯试产、规划硫化物全固态中试线，目标2027年小批量；比亚迪同样瞄准2027年。12月10日固态锂电池安全技术规范国标启动会召开。政策日历另一头：财政部等公告明确，锂离子蓄电池消费税2026年9月起2%、2027年9月起4%；钠离子、固态、燃料电池免征至2028年12月31日，且须符合国家标准。",
+ chain:["量产窗口集中到2027年","设备与中试线订单先行","免税期放大成本差","液态电池被税率倒逼升级"],
+ why:"绕一下才看得清：固态电池这轮不只是技术新闻，是技术窗口和免税窗口叠在一起。2027年9月液态锂电税率升到4%，固态钠离子免税到2028年底——同样的车，电池路线不同，成本差被政策放大。但免税前提是符合国家标准，标准刚启动制定，谁的产品算「固态」要看口径。先受益的往往不是电芯厂，是卖中试线和检测设备的；电芯厂要等良率和成本过关。碳酸锂12月28日早盘中间价88250元/吨、单日跌1250元，原料端并不配合炒作。",
+ market:"12月24日早盘固态电池板块集体走强，近一个月10只概念股获融资净买入超亿元。属于预期交易，2027年小批量验证之前没有量产收入可查。",
+ real:"真相关：有固态中试线或试验电芯披露的电池企业、电池设备与检测公司。蹭概念：只有锂矿、或名字带「锂」但无固态路线披露的公司——原料涨跌和固态量产是两回事。",
+ watch:"2027年小批量装车与良率披露；固态电池国标口径；中试线设备订单；免税资格认定细则；丰田首批车型确认。",
+ wrong:"若量产再次推迟、成本降不下来，免税也补不上价差；把2027年小批量读成大规模替代，是这条最常见的误判。",
+ extra:'<br>核实出处：<a href="https://shanghai.chinatax.gov.cn/zzzb/zcwj/202607/t480969.html" target="_blank" rel="noopener">财政部 海关总署 税务总局公告2026年第20号：电池消费税调整</a>'},
+{id:12,cat:"冷门关联",heat:3,title:"柬埔寨双走廊：基建和农业一起走",short:"12月29日李强会见柬埔寨首相洪玛奈，提出加快「工业发展走廊」和「鱼米走廊」。文件写明行业但没点名公司，下面是业务对应、非文件指定。",
+ src:"新华社（证券时报转载）",time:"12月29日会见",status:"已证实（新华社+联合公报原文）",url:"https://www.stcn.com/article/detail/4399756.html",
+ what:"12月29日李强在桂林会见来华出席澜湄合作第五次领导人会议的柬埔寨首相洪玛奈，提出加快工业发展走廊和鱼米走廊建设，推进基础设施重大项目，鼓励更多中国企业赴柬投资，并提到新能源汽车、数字经济、人工智能。纠正误读：双走廊不是新发明，行业清单写在2023年9月16日中柬联合公报，昨天是「加快」定调。工业走廊依托西哈努克港经济特区和金边-西港高速，合作含农用工业、交通基础设施、电力、能源、制造业，支持铁路、公路、污水处理、电网。鱼米走廊聚焦渔业、稻米、热带果蔬和化肥农药饲料，做水产养殖、农产品加工、农机农技。广西现代稻米项目磅清扬70公顷示范区为2025年6月启动、周期到2027年6月，不是昨天启动——此为本期更正记录第一条。",
+ chain:["两国定调加快双走廊","园区高速电网污水先行","工厂与农产品加工落地","农机化肥饲料大米贸易跟上"],
+ why:"绕一下：国家间合作文件对股价的影响不在「走廊」二字，在行业清单——那是采购和投资目录。工厂落地先要有电、水处理和到港口的路，基建排前面；稻米卖上价缺的是育秧、农机、化肥饲料、烘干仓储。谁买单要分清：文件是政府定调，出钱的是投资企业和项目融资，传导到上市公司要等合同订单公告，不能把文件当订单。",
+ market:"12月29日一带一路概念收涨0.44%，只是温和上涨——市场按「延续加码」定价。真正的验证在后续项目合同金额。",
+ real:"边界说清：文件未点名任何公司，以下是业务对应。园区基建层：红豆系参与开发西港特区（上市公司与集团项目关系查年报）、中国路桥投建运营金港高速（母公司中国交建）；农资农机层：一拖股份农机、新洋丰化肥、海大集团饲料水产。蹭概念：名字沾边、主营不在清单的公司。",
+ watch:"具体项目签约与金额（铁路公路电网污水）；西港特区入驻企业数；柬埔寨大米对华出口量；相关公司柬埔寨收入占比；新能源汽车合作是否落到工厂。",
+ wrong:"若只有表态、没有合同融资，或大项目长期停在前期研究，双走廊对相关公司就只是概念。文件是确定的，钱什么时候到不是。",
+ extra:'<br>核实出处：<a href="http://kh.china-embassy.gov.cn/zgyw/202309/t20230916_11144074.htm" target="_blank" rel="noopener">中柬联合公报全文（2023年9月16日）</a> · <a href="https://www.yidaiyilu.gov.cn/p/0M6PJNK5.html" target="_blank" rel="noopener">中国一带一路网：广西稻米项目2025年6月启动</a>'},
+{id:13,cat:"海外",heat:3,title:"美股的钱往哪流？进能源、撤芯片",short:"钱在从芯片撤，往能源和防守型板块挪：SOXX半导体流出约50亿美元，能源ETF流入、价格近5日涨4.41%。点开看钱在进/钱在出和A股联动。",
+ src:"QUANTAI / The Flow",time:"12月29日",status:"资金流数据有滞后",url:"https://macro-fund.com/flow/2026-12-27",
+ what:"美股主要板块ETF资金在轮动：从芯片撤，往能源、通信和防守型板块挪。价格近5个交易日截至12月28日，资金流为12月21–23日估算（半导体至24日），数据有滞后。12月29日美股三大指数收跌、芯片继续领跌，方向与资金流一致；霍尔木兹油轮遇袭给能源方向又添了地缘变量。",
+ chain:["美股芯片资金流出","能源与防守板块流入","情绪传导到A股","但两边逻辑可能不同"],
+ why:"美股钱往哪流会影响A股对应板块情绪和产业链预期，但不是必然同涨同跌，要对照国内逻辑看。",
+ market:"近5日能源ETF XLE涨4.41%，半导体SOXX跌3.90%、流出约50亿美元；12月29日费城半导体指数再跌1.94%。",
+ real:"联动看油气煤炭、半导体光模块、贵金属和中概股情绪，具体对照在详情页。",
+ watch:"下一期资金流数据；油价与芯片股价格方向是否延续。",
+ wrong:"资金流是滞后的申购赎回估算，只能看趋势，不能当实时信号。"},
+{id:14,cat:"产业",heat:3,title:"光模块现货涨价：缺的是信号芯片",short:"部分厂商800G光模块现货涨10%、1.6T涨25%–30%，卡点是高速DSP芯片与磷化铟激光器；但涨价不普遍，长约价格未证实。",
+ src:"TrendForce（12月29日）· 上海证券报（12月28日）",time:"12月28–29日",status:"多源一致，口径有分歧",url:"https://www.trendforce.com/news/2026/12/29/news-optical-transceiver-prices-climb-as-dsp-supply-tightens-with-1-6t-modules-reportedly-up-to-30-higher/",
+ what:"据中国证券网/上海证券报12月28日报道，物料紧缺下部分光模块厂商上调报价：800G涨10%，1.6T涨25%–30%。多家厂商确认800G现货价在涨、预计延续到2027年；但反馈并不一致——涨价多在渠道现货与加急订单，大客户优先供货，长约价格是否上调未证实，有分销商称未收到DSP官方涨价函。卡点是高速数字信号处理器DSP：迈威尔占高端市场60%–70%、博通20%–30%，3nm/5nm产能紧；磷化铟衬底价格年内累计涨约150%，激光器同样紧。12月电子布价格也上调，薄布每米涨2.5–3元，PCB上游同步涨价。",
+ chain:["DSP与激光器缺料","现货加急单先涨价","大客户锁产能、小客户排队","长约重谈决定利润归属"],
+ why:"绕一下：现货涨价是「插队费」，不等于合同价普涨。谁真受益要分三层：有产能且能拿到DSP的模块龙头，能把涨价落进收入；缺料的厂商有订单也交不出货；上游激光器芯片和衬底材料，涨价直接进毛利。把现货报价乘以全年出货算利润，是这条最容易算错的账。产业价格先动、新闻后到，这正是高频实物数据层要盯的。",
+ market:"12月29日通信设备板块涨幅居前、资金净流入靠前，与涨价消息同向；但个股分化要看谁有料。验证在2027年长约重谈与一季度毛利率。",
+ real:"真相关：高速光模块龙头、激光器芯片、磷化铟衬底与光器件公司。蹭概念：只做光纤光缆、低速模块或设备集成的公司，高速现货涨价传导弱得多。查800G/1.6T收入占比。",
+ watch:"2027年长约价格是否上调；DSP官方涨价函；磷化铟衬底价格；模块厂商一季度毛利率与交付量。",
+ wrong:"若涨价只停留在现货加急单、长约不涨，利润增量远小于报价涨幅；DSP产能缓解后插队费会先消失。"},
+{id:15,cat:"产业",heat:3,title:"公司突发清单：涨停股留置、工厂火灾、193亿解禁",short:"永信至诚实控人被留置，京东方墨西哥工厂火灾损失上限6500万美元，强一股份今日解禁193.9亿元占流通盘200.8%。个股公告比板块逻辑先行。",
+ src:"每日经济新闻 · 界面新闻 · Wind解禁数据",time:"12月29日晚–30日",status:"已证实（公司公告）",url:"https://www.nbd.com.cn/articles/2026-12-29/4690695.html",
+ what:"三件公司层的事挤在同一晚。一、永信至诚（688244）29日20CM涨停后公告实控人董事长蔡晶晶被监察机关留置，公司称控制权未变、经营正常；其直接持股32.93%。二、京东方A（000725）公告墨西哥二期整机工厂12月28日（当地时间）火灾，无人员伤亡，直接财产损失初步评估不超过6500万美元（约4.35亿元），已投保财产险但赔付范围比例未定，正与客户沟通交付。三、强一股份（688809）今日7284万股限售股上市流通，占总股本40.16%，按12月29日收盘价计市值约193.9亿元、占流通盘200.8%，为今日解禁大头（今日12家合计约222亿元）。另有梦网科技子公司合同诈骗涉预付款约2.34亿元、永泰能源提示终止上市风险；正面也有多家回购增持预案，如光大同创拟回购7500万–1.5亿元。",
+ chain:["个股公告夜间落地","开盘先定价公司自身风险","板块逻辑退到第二位","解禁是供给不是必然减持"],
+ why:"绕一下：40岁以上投资者最怕手里票突然出事没人告诉他——这条就是为此设的。留置看控制权与经营是否真不受影响，后续披露是关键；火灾的6500万美元是直接财产损失上限，不是利润净冲击，保险赔多少、停线多久、订单会不会转移才是变量；解禁是股份获得流通权，不等于股东马上卖，但占流通盘200%的量级，潜在供给不能装看不见。回购增持预案同理：提议不等于已买，要看实施进度。",
+ market:"永信至诚29日收19.07元涨20.01%、成交3.4亿元，公告在收盘后，30日开盘才是定价时点。京东方29日收4.17元涨1.71%，火灾公告同样在盘后。强一股份解禁市值按266.20元测算。",
+ real:"真相关就是公告当事公司本身：永信至诚、京东方A、强一股份、梦网科技。蹭概念式误伤：同板块无公告公司被情绪拖累，或被当成「替代受益」——先查它有没有自己的公告，再谈板块。",
+ watch:"永信至诚后续披露与控制权表态；京东方保险核损与产线恢复时间；强一股份股东减持公告；回购预案的实际实施金额。",
+ wrong:"若留置事项很快澄清、火灾理赔覆盖大部、解禁股东明确不减持，冲击会小于开盘情绪；反之任何一条恶化，个股风险独立于板块存在。",
+ extra:'<br>核实出处：<a href="https://www.jiemian.com/article/15502252.html" target="_blank" rel="noopener">界面新闻：京东方墨西哥工厂火灾公告（12月29日）</a> · <a href="https://finance.sina.cn/7x24/2026-12-21/detail-inkewuyu3005377.d.html" target="_blank" rel="noopener">强一股份限售股12月30日上市流通公告</a>'},
+{id:16,cat:"政策",heat:3,title:"医保新增107种药，1月1日实施",short:"新版医保目录新增107种药品、51个一类创新药，百万元级CAR-T疗法首次纳入；目录总数3331种，2027年1月1日正式实施。",
+ src:"国家医保局（国新办吹风会）",time:"12月24日吹风会 · 1月1日实施",status:"已证实（官方）",url:"https://www.nhsa.gov.cn/art/2026/12/25/art_14_23757.html",
+ what:"2026年版医保药品目录2027年1月1日实施：新增107种药品，其中51个为1类创新药；调出34种，目录总数3331种。细胞治疗首次纳入——CAR-T药品瑞基奥仑赛通过谈判新增，此前价格百万元以上；回输发生在1月1日后并按谈判支付标准结算，医保基金可支付。商保创新药目录新增12个、总数28个。",
+ chain:["创新药进医保","患者自付下降用量放量","谈判压价以价换量","真创新与跟随式创新分化"],
+ why:"绕一下：进医保不等于躺赚。谈判压价、靠放量补，能否补上看适应证人群与产能。首发价格机制给高分创新药价格稳定期，真创新保价、跟随式创新被压——这正是区分真相关与蹭概念的线。医院进药速度决定放量节奏，不是1月1日全铺开。",
+ market:"目录11月已发布、12月24日再确认，消息已被消化多轮；1月1日后验证点从「进没进」变成「卖了多少」，业绩等一季度数据。",
+ real:"真相关：药品真在新增名单的公司，如药明巨诺（港股）、百利天恒、信达生物（港股）等（业务示例，非推荐）。蹭概念：没有药品进目录、只因做医药被归入概念的公司——先查名单。",
+ watch:"新增药品医院配备进度；相关公司一季度销售；谈判价与此前自费价落差；商保目录支付情况。",
+ wrong:"若进院慢、放量不及预期，降价损失先到、放量好处后到，短期利润可能先承压。"},
+{id:17,cat:"冷门关联",heat:2,title:"跨年寒潮：局地降温超14℃",short:"12月31日起寒潮影响中东部，东北江南局地降温超14℃、多地迎今冬最冷白天；1月2日起回暖，持续时间短。元旦旅游预期要经受低温考验。",
+ src:"中国青年网（引中国天气网/中央气象台）",time:"12月30日",status:"已证实（气象预报）",url:"http://news.youth.cn/gn/202612/t20261230_17040000.htm",
+ what:"中央气象台预计12月31日起寒潮级别冷空气影响中东部：普遍降温6–8℃，东北、江南局地降温14℃以上、部分16℃以上，多地12月31日迎今冬最冷白天。北京31日最高约-3℃，呼和浩特最高-13℃最低-24℃，北方阵风6–7级。持续短，1月2日北方率先升温、3日南方跟上。假期旅游方面，12月29日旅游及景区涨3.23%居申万二级第一、酒店餐饮涨2.22%，市场已提前交易元旦假期预期；寒潮落点在跨年夜，北方户外景区与南方、海南目的地的客流分化是假期数据的验证点。假期消费另一条线：王俊凯演唱会电影票房超过7700万元进贺岁档前三，五月天演唱会电影12月31日上映，出品、发行、票务和院线参与分成。",
+ chain:["寒潮跨年夜到达","取暖用电用气增加","北方户外景区客流受影响","南方与海南旅游相对受益"],
+ why:"绕一下：天气日历提前一周可见，传导直白——冷就多烧煤多用气多用电，羽绒服取暖电器卖得动；但跨年夜北方户外活动与景区客流可能受影响，室内餐饮商场更抗冻，旅游板块内部分化：改道南方是相对概念，海南和南方景区受寒潮影响小于北方，免税、机场、酒店等海南旅游链条相对受益；没有假期客流数据前，这只是传导推演。演唱会电影是假期消费的另一面，头部艺人票房号召力不可复制，单部票房占上市公司收入不大。持续只有两三天，对季度业绩影响有限，更多是现货价格与情绪脉冲，别把三天寒潮当整个冬天。",
+ market:"预报不是盘面消息，尚无单独归因涨跌。旅游酒店节前涨的是预期，假期客流数据出来才验证，寒潮是变量。",
+ real:"真相关：煤炭、燃气、火电公司，羽绒服与取暖电器厂商；旅游链条看海南免税、机场与酒店等业务占比；演唱会电影看出品、发行、票务、院线是否真参与这两部片。蹭概念：名字带「雪」「冷」但主营与取暖无关的公司——先查主营再谈天气。",
+ watch:"实际降温与预报是否一致；电网负荷与燃气用量；元旦南北景区客流分化、海南免税销售与酒店入住率；五月天演唱会电影跨年票房；1月上旬下一股冷空气。",
+ wrong:"若寒潮不及预报或回暖更快，能源需求脉冲迅速消退；靠天气冲高的股票回落通常也快。"}
+];
+ITEMS=ITEMS.concat(ITEMS2);
+/* 泡泡标题（中立版）：每条8个汉字以内，主语+事实，不用比喻和情绪词；\n 是预先断好的行。列表与详情标题同步用此短题，详情副题保留完整原题 */
+var KW={1:"美国收紧\n芯片出口",2:"银行网安\n风险",3:"汽车补贴\n转新能源",4:"美债拍卖\n需求偏弱",5:"京东保一线\n岗位",6:"多数股票\n下跌",7:"欧洲气储\n偏低",8:"古巴美国\n断交",9:"澳稀土股\n上涨",10:"AI仿真\n加速",11:"固态电池\n临近量产",12:"中柬双走廊\n推进",13:"美股资金\n轮动",14:"光模块现货\n涨价",15:"个股风险\n公告",16:"医保新增\n药品",17:"跨年寒潮\n来袭"};
+/* 详情第一段（中立版）：先用平实的话说清事实，再接原来的细节；列表卡片也用这一段 */
+var LEAD={
+1:"美国限制先进AI芯片对华出售的法案将于1月1日成为法律。12月30日韩国、日本股市开盘下跌，芯片股领跌。国内半导体设备、材料和国产芯片公司受到关注；中方反制措施尚未公布，稀土是市场关注的可能方向。",
+2:"公安部提示，部分支付机构的银企直联端口出现异常，已有企业账户资金被转走，具体攻击方式官方尚未公布。报道称主要银行计划提高2027年网络安全支出。12月29日网络安全板块上涨；同日涨停的永信至诚公告实际控制人被留置。",
+3:"2027年以旧换新政策发布：购买新能源车可获得补贴，最高2万元；燃油车、家电和手机退出中央补贴。政策影响新能源车、家电等行业的销售预期。",
+4:"美国440亿美元7年期国债拍卖需求偏弱，投标倍数创五年低位。美元指数上涨至106.79，现货黄金下跌1.43%。A股贵金属板块随之下跌。",
+5:"京东表示将通过培训和转岗尽量保留一线员工岗位，并计划未来五年采购300万台机器人、100万台无人车。采购为意向规模，尚未披露具体合同。",
+6:"12月30日11:25左右，全A约926只股票上涨、4288只下跌，下跌占八成；沪指盘中仅微涨。指数小跌、个股大面积下跌，钱集中在网安等少数方向，普通持仓今天大概率是绿的。",
+7:"欧盟天然气库存为54.8%，低于五年均值；1月1日起对俄罗斯液化天然气长期合同的进口禁令生效。库存偏低使欧洲冬季天然气价格对天气更敏感。",
+8:"古巴宣布与美国断交，拉美国家立场分化；霍尔木兹海峡附近两艘油轮遇袭。布伦特原油盘中上涨后回落，结算下跌0.87%。",
+9:"12月29日澳大利亚稀土股上涨，Lynas收涨3.6%。市场关注中国是否会调整稀土出口政策，目前尚无官方消息。",
+10:"物原科技发布物理AI仿真模型，企业披露其仿真速度最高约为传统方法的1000倍，已用于汽车、飞机等设计测试。精度为企业自测口径，尚待客户验证。",
+11:"丰田、宁德时代等企业披露固态电池量产计划，时间集中在2027年前后。政策方面，固态和钠离子电池免征消费税至2028年底，液态锂电池税率将上调。",
+12:"中国支持柬埔寨加快工业发展走廊和鱼米走廊建设，合作领域包括基础设施、电力、制造业和农业。文件未点名具体公司，项目合同尚未披露。",
+13:"美股板块资金出现轮动：半导体ETF资金流出约50亿美元，能源等板块获得流入。资金流数据存在滞后，为估算口径。",
+14:"部分光模块现货价格上涨，800G产品涨约10%，1.6T产品涨25%至30%，原因是高速信号芯片供应紧张。长约价格是否上调尚未证实。",
+15:"多家上市公司发布风险公告：永信至诚实际控制人被留置，京东方墨西哥工厂发生火灾，强一股份大额限售股解禁。个股公告可能先于板块因素影响股价。",
+16:"新版医保药品目录新增107种药品，包括51个一类创新药，2027年1月1日实施。药品进入医保后用量可能增加，但谈判价格低于原自费价格。",
+17:"12月31日起寒潮影响中东部，局地降温超过14℃，1月2日起逐渐回暖。低温增加煤炭、天然气和电力需求；假期出行方面，北方户外景区客流可能受影响，南方和海南旅游相对受益，实际分化要看假期客流数据。假期消费方面，演唱会电影票房进入贺岁档前三。"};
+function kwPlain(id){return KW[id].replace(/\n/g,'');}
+/* 钱动了没：有核实数据写涨跌/涨停家数，没动的写「还没动」；数据日期在详情评分依据里 */
+var MONEY={1:"费半 -1.94% ↓",2:"网安 +4.82% ↑",3:"还没动",4:"黄金 -1.43% ↓",5:"还没动",6:"926涨·4288跌 ↓",7:"还没动",8:"油价 -0.87% ↓",9:"澳稀土 +3.6% ↑",10:"还没动",11:"板块已走强 ↑",12:"板块 +0.44% ↑",13:"能源 +4.41% ↑",14:"板块资金流入 ↑",15:"多股公告风险 ↓",16:"还没动",17:"景区 +3.23% ↑"};
+/* 评分拆解：[市场反应/40, 传播/30, A股相关性/20, 新鲜度/10, 待证实扣分, 四项依据…, 扣分依据]，总分=四项和+扣分 */
+var BREAK={
+1:[36,27,20,10,-2,"12月29日费城半导体跌1.94%，30日韩股开盘跌1.49%，钱已经先动","CNBC、中国基金报等多源报道","半导体设备、稀土直接相关","昨夜消息，今晨开盘已验证","实施细则与豁免范围还没出"],
+2:[38,24,18,10,-1,"12月29日网安概念涨4.82%、后量子加密涨7.55%，多股涨停","公安部提示后多家媒体跟进","银行企业网安预算、订单预期直接相关","29日晚个股公告，30日早已分化","订单还没落地，个股公告在分化"],
+3:[22,30,20,10,0,"文件29日晚发布，板块尚无可单独归因的涨跌，所以市场分不高","百度热搜、知乎热榜均居前","新能源车、家电、扫地机器人直接相关","29日晚官方文件","无扣分：官方文件已证实"],
+4:[34,23,16,9,0,"美元指数收106.79、黄金跌1.43%，A股贵金属领跌","华尔街见闻等财经媒体报道","黄金、出口企业、航空公司传导","12月29日美东拍卖结果","无扣分：多源数据一致"],
+5:[14,26,16,9,-2,"尚无可单独归因的板块涨跌，钱还没动","IT之家报道，知乎热榜居前","机器人、无人车供应链相关","12月29日披露采购规模","五年采购是意向，不是已签合同"],
+6:[38,18,20,10,-1,"11:25左右926涨、4288跌，下跌占八成，钱明显集中在少数板块","盘面数据午间各财经媒体都会报，但不是热榜话题","直接关系每个持仓今天的体感","今天上午的盘中数据","盘中口径，收盘数字会变"],
+7:[16,20,16,8,-2,"欧洲气价在四个月低位，市场还没为气储偏低定价","欧盟声明与行业数据多源","液化天然气船、化工出口传导","气储数据12月27日，禁令1月1日生效","寒潮还没到，传导要等天气验证"],
+8:[26,22,15,9,-2,"布伦特盘中冲90美元上方，结算跌0.87%报89.37美元","多源报道拉美站队与霍尔木兹油轮遇袭","油气、铜锂资源传导","12月28–29日事件","袭击责任未明，会不会重复未知"],
+9:[30,19,17,9,-2,"12月29日Lynas收涨3.6%、Arafura涨6.9%，海外稀土股先涨","澳股收盘综述等报道","中国稀土价格预期直接相关","12月29日澳股收盘","反制还没落地，涨的是预期"],
+10:[12,22,15,8,-3,"尚无可单独归因的板块涨跌，钱还没动","量子位等科技媒体报道","工业仿真软件、EDA相关","12月23日发布、28日报道","精度和千倍加速是企业自测口径，待客户验证"],
+11:[28,20,18,7,-2,"12月24日固态电池板块走强，10只概念股融资净买入超亿元","界面等报道加财政部电池消费税公告","电池、设备、中试线相关","量产窗口集中到2027年","量产是企业目标，良率还没验证"],
+12:[18,21,18,9,-2,"12月29日一带一路概念涨0.44%，市场反应温和","新华社报道加联合公报原文","基建、农业、农资是业务对应","12月29日会见定调加快","文件没点名公司，合同还没落地"],
+13:[32,18,17,8,-2,"SOXX半导体流出约50亿美元，能源ETF近5日涨4.41%","资金流周报与板块轮动图","A股半导体、油气情绪联动","价格截至12月28日","资金流数据滞后，且是估算口径"],
+14:[30,20,18,9,-2,"12月29日通信设备涨幅居前、资金净流入靠前","TrendForce与上海证券报报道","光模块、激光器芯片直接相关","12月28–29日涨价报道","涨的是现货加急单，长约是否涨价未证实"],
+15:[33,20,19,10,0,"永信至诚29日涨停后公告实际控制人被留置，强一股份今日解禁193.9亿元","公司公告与解禁数据","公告当事个股直接相关","29日晚公告、30日解禁","无扣分：公司公告已证实"],
+16:[16,22,18,6,0,"目录消息已消化多轮，钱在等1月1日实施后放量数据","国家医保局官方吹风会","药品真在新增名单的公司直接相关","12月24日再确认，1月1日实施","无扣分：官方目录已证实"],
+17:[18,21,14,9,-1,"12月29日旅游及景区涨3.23%，假期预期已经先涨","中央气象台预报多源转载","煤炭、燃气、旅游传导","12月31日起寒潮到达","预报要等实况验证"]};
+var SCORE={};
+Object.keys(BREAK).forEach(function(k){var b=BREAK[k];SCORE[k]=b[0]+b[1]+b[2]+b[3]+b[4];});
+/* 泡泡大小按总分分四档（非线性拉开差距，一眼分层）：
+   85分以上特大138、70-84大108、58-69中86、58分以下小72，特大直径约为小泡的1.9倍。
+   同档同大小；实际像素由 layout 按容器等比缩放，分档比例不变。 */
+function tierOf(id){var sc=SCORE[id];return sc>=85?"xl":sc>=70?"l":sc>=58?"m":"s";}
+function diaUnits(id){var t=tierOf(id);return t==="xl"?138:t==="l"?108:t==="m"?86:72;}
+var SECTOR={1:"半导体·稀土",2:"计算机·网安",3:"新能源车",4:"美元·黄金",5:"机器人·物流",6:"全市场广度",7:"天然气·化工",8:"石油·铜锂",9:"稀土·矿业",10:"仿真软件",11:"电池·设备",12:"基建·农业",13:"能源强·芯片弱",14:"AI零件·芯片",15:"个股风险",16:"创新药",17:"煤炭·旅游"};
+/* 方向偏向：pos=对相关板块偏积极（红色发光边），neg=偏负面（绿色发光边），neu=中性/方向不明（灰蓝发光边）。
+   判断看传导方向与市场反应是否同向确认；方向混合、或关键确认（合同、客户、价格）未到的，归中性。
+   颜色只表示传导偏向，不是推荐，也不保证涨跌；与历史上次日上涨概率是两回事。依据逐条写在详情「方向判断」里 */
+var BIAS={
+1:["neu","中性/方向不明","两面拉扯：国产替代和稀土反制预期对A股半导体、稀土是积极传导，但市场反应先在海外——费城半导体跌1.94%、韩股开盘跌1.49%，实施细则与豁免范围未出，方向未确认，归中性。"],
+2:["pos","偏积极","传导与市场反应同向：企业资金被转走加银行网安预算表态，订单预期升温，12月29日网络安全板块涨4.82%。个股公告分化（永信至诚实控人被留置）是个股风险，不改变板块方向。"],
+3:["pos","偏积极","对相关板块新能源车偏积极：补贴向新能源车集中、无旧车首次新购也能拿补贴，托底方向明确。另一面是燃油车、家电、手机退出中央补贴，那是家电数码板块的负面，不在本泡相关板块内。"],
+4:["neg","偏负面","市场反应已确认：美债拍卖需求弱、美元走强，现货黄金跌1.43%，A股贵金属板块随之下跌；美元与美债收益率一起高，对A股资金面也是压力。"],
+5:["neu","中性/方向不明","采购意向对机器人、无人车供应链是潜在积极传导，但300万台机器人是五年意向规模、不是已签合同，钱还没动，关键确认未到，归中性。"],
+6:["neg","偏负面","市场广度本身就是负面信号：11:25左右926只上涨、4288只下跌，下跌占八成，指数小跌掩盖个股大面积下跌。"],
+7:["neu","中性/方向不明","双刃剑：气储偏低加俄气禁令生效，利好液化天然气船、设备和中国化工出口竞争力；但气价真大涨也会抬高中国进口气成本，且欧洲气价仍在四个月低位、钱还没动，传导要等1–2月天气验证，归中性。"],
+8:["neu","中性/方向不明","霍尔木兹油轮遇袭推高供给风险预期，但布伦特结算反而跌0.87%，市场暂按单次事件定价；拉美站队对铜、锂贸易的影响也未落地，方向不明，归中性。"],
+9:["pos","偏积极","海外市场反应先确认：澳稀土股Lynas收涨3.6%、Arafura涨6.9%，交易的是中国稀土政策收紧预期，传导到中国稀土价格与利润预期重估。注意A股稀土29日还没跟，且历史上严格管制宣布后次日上涨概率只有40%（见历史样本），偏积极不等于必涨。"],
+10:["neu","中性/方向不明","仿真加速对工业软件、算力是潜在积极传导，但精度与千倍加速是企业自测口径，尚无付费客户验证，钱还没动，归中性。"],
+11:["pos","偏积极","技术窗口与政策窗口同向：量产时间表集中在2027年，固态、钠离子免消费税至2028年底而液态锂电税率上调，12月24日固态电池板块已集体走强。量产良率与成本仍待验证。"],
+12:["pos","偏积极","官方定调加快双走廊，行业清单明确（基建、电网、污水、农机、化肥饲料），12月29日一带一路概念收涨0.44%。偏积极但温和：文件未点名公司，传导要等项目合同与融资落地。"],
+13:["neu","中性/方向不明","两个方向相反：美股资金流入能源、流出芯片，对A股油气煤炭是积极情绪，对半导体、光模块是拖累，不能用一个颜色概括，归中性。历史样本也显示这种轮动后A股能源次周多数没跟涨。"],
+14:["pos","偏积极","现货涨价与市场反应同向：800G光模块现货涨约10%、1.6T涨25%–30%，12月29日通信设备板块资金净流入靠前。分化在于缺料厂商交不出货、长约价格未证实上调，受益集中在有产能的龙头与上游。"],
+15:["neg","偏负面","个股公告风险集中落地：涨停股实控人被留置、工厂火灾、大额解禁，个股自身风险先于板块逻辑定价，方向偏负面。"],
+16:["pos","偏积极","新增107种药进医保、51个一类创新药，患者自付下降带来用量放量预期，对创新药板块偏积极。另一面是谈判压价、进院速度决定放量节奏，钱还没动。"],
+17:["pos","偏积极","寒潮预报确认，取暖用电用气增加对煤炭、燃气、火电偏积极，12月29日旅游及景区已涨3.23%。分化在于北方户外景区客流可能受影响、持续只有两三天，是短线脉冲不是季度业绩。"]};
+function biasHtml(id){
+  var b=BIAS[id];if(!b)return'';
+  var color=b[0]==="pos"?"红色发光":(b[0]==="neg"?"绿色发光":"灰蓝色发光");
+  return blk('方向判断：'+b[1]+'（'+color+'泡泡）','<p>'+b[2]+'</p><p class="hist-note">颜色只表示这条消息对相关板块的传导偏向，非推荐，也不保证涨跌；和历史上次日上涨概率是两回事，概率看上面的历史样本。</p>');
+}
+/* 消息量级（按发文单位与适用范围逐条定）：national=国家政策，industry=行业政策，normal=普通消息 */
+var LEVEL={
+1:{lv:"national",label:"国家政策",issuer:"美国国会 · 联邦法律（1月1日成法）"},
+2:{lv:"industry",label:"行业政策",issuer:"公安部刑侦局 · 风险提示"},
+3:{lv:"national",label:"国家政策",issuer:"国家发展改革委 · 财政部（全国性补贴）"},
+4:{lv:"normal",label:"普通消息",issuer:"市场数据 · 美债拍卖结果（非政策文件）"},
+5:{lv:"normal",label:"普通消息",issuer:"京东 · 企业披露"},
+6:{lv:"normal",label:"普通消息",issuer:"市场行情数据 · 全A涨跌家数（非政策文件）"},
+7:{lv:"national",label:"国家政策",issuer:"欧盟 · 俄液化天然气进口禁令（欧盟级）"},
+8:{lv:"normal",label:"普通消息",issuer:"地缘事件 · 多源报道（非政策文件）"},
+9:{lv:"normal",label:"普通消息",issuer:"澳股市场 · 天气事件"},
+10:{lv:"normal",label:"普通消息",issuer:"物原科技 · 企业披露"},
+11:{lv:"industry",label:"行业政策",issuer:"财政部 · 海关总署 · 税务总局（电池消费税公告）"},
+12:{lv:"national",label:"国家政策",issuer:"中国—柬埔寨两国政府 · 联合公报与领导人会见"},
+13:{lv:"normal",label:"普通消息",issuer:"美股ETF资金流数据"},
+14:{lv:"normal",label:"普通消息",issuer:"产业价格 · 媒体报道"},
+15:{lv:"normal",label:"普通消息",issuer:"上市公司公告"},
+16:{lv:"national",label:"国家政策",issuer:"国家医疗保障局 · 全国医保药品目录"},
+17:{lv:"normal",label:"普通消息",issuer:"中央气象台 · 气象预报（非政策）"}};
+/* 海外消息（逐条判定）：事件主体或发生地在境外才标，值是来源地区，泡泡上显示「海外·地区」。
+   本期7条：1美国芯片出口法案、4美债拍卖、7欧盟气储与俄气禁令、8古巴断交与霍尔木兹油轮（拉美/中东）、
+   9澳稀土股、12中柬双走廊（国家间合作，金圈与海外徽标并存）、13美股ETF资金轮动。
+   不标的混合条：11固态电池主传导是国内免税政策（丰田披露为辅），15个股公告主体是国内上市公司（墨西哥工厂火灾为其一）。 */
+var OVERSEAS={1:"美国",4:"美国",7:"欧盟",8:"拉美/中东",9:"澳大利亚",12:"柬埔寨",13:"美国"};
+/* 影响周期：短线=几天内情绪/事件驱动，中线=几周到几个月订单价格传导，长线=半年以上政策产业格局；可双标 */
+var PERIOD={
+1:{tags:["long"],label:"长线·1年+",why:"法案成法后，实施细则、豁免范围和国产替代的产能建设都按年计；股价这几天先交易的是预期，不是已落地的订单。",verify:"1月1日成法后的实施细则；1月10日稀土管制暂停是否续期；后续季度国产设备与材料订单。"},
+2:{tags:["short","mid"],label:"短线+中线",why:"事件驱动让板块几天内涨停又分化，这是短线；银行网安预算变成订单、交付确认收入，要几周到几个月，这是中线。",verify:"本周网安涨停能否延续；2027年银行网安招标与中标名单；一季报订单与收入。"},
+3:{tags:["mid","long"],label:"中线+长线",why:"补贴贯穿2027年，新能源车销量结构几月内能看出来；家电数码退出中央补贴，改变的是全年销售格局。",verify:"各地细则与申领量；1月新能源车与皮卡销量；一季度家电零售数据。"},
+4:{tags:["short","mid"],label:"短线+中线",why:"拍卖结果和美联储纪要几天内就定价；美债收益率与美元的走向影响估值和资金流向，要看几周。",verify:"12月31日凌晨美联储会议纪要；下一次美债拍卖需求；10年期收益率是否站稳5%上方。"},
+5:{tags:["long"],label:"长线·5年",why:"五年采购300万台机器人和一线员工转岗培训，都是逐年落地的事；披露当天没有合同金额。",verify:"采购招标与中标名单；80个基地落地进度；年度转岗人数与岗位收入披露。"},
+6:{tags:["short"],label:"短线·几天",why:"市场广度是当天资金状态，年末出金抛压集中在节前几天；它说明今天的体感，不代表全年趋势。",verify:"今日收盘涨跌家数；12月31日与元旦后第一个交易日广度是否修复；跌停是否扩散。"},
+7:{tags:["short","mid"],label:"短线+中线",why:"禁令1月1日生效是短线时点；气储够不够用，要看1–2月天气和库存抽取速度，是几周的中线变量。",verify:"1月欧洲气温与库存抽取；气价是否脱离四个月低位；液化天然气到货量。"},
+8:{tags:["short"],label:"短线·几天",why:"油轮遇袭先推高保险、运价和油价情绪，几天内见分晓；会不会重复发生，决定影响是否延长。",verify:"本周袭击是否重复；安理会后续表态；油价与油轮保险费率。"},
+9:{tags:["short","long"],label:"短线+长线",why:"海外稀土股几天内交易的是反制预期；若稀土出口政策真的调整，供应格局影响在半年以上。",verify:"中方反制是否落地；稀土价格是否跟涨；季度稀土出口数据。"},
+10:{tags:["long"],label:"长线·1年+",why:"仿真模型进车企、航企的研发流程要客户验证、认证和续费，按年计；发布当周没有收入证据。",verify:"付费客户与续费披露；第三方精度评测；相关公司年报里仿真业务收入。"},
+11:{tags:["long"],label:"长线·1年+",why:"固态电池2027年才小批量，液态锂电消费税2027年9月升至4%、固态钠离子免税到2028年底，成本差按年放大。",verify:"2027年装车与良率披露；固态电池国标口径；免税资格认定细则。"},
+12:{tags:["long"],label:"长线·1年+",why:"双走廊的项目签约、融资和建设以年计，文件定调当天没有合同金额落到上市公司。",verify:"铁路、公路、电网、污水等项目合同与金额；西港特区入驻企业数；柬埔寨大米对华出口量。"},
+13:{tags:["short"],label:"短线·几天",why:"ETF资金流是周度轮动信号且数据滞后，只能看近几天钱往哪挪，不能当长期配置依据。",verify:"下一期资金流数据；油价与芯片股价格方向是否延续。"},
+14:{tags:["mid"],label:"中线·几月",why:"现货涨价是几天的插队费；长约价格是否上调、利润是否进毛利率，要在一季度报表里验证。",verify:"2027年长约价格；模块厂商一季度毛利率与交付量；DSP官方涨价函。"},
+15:{tags:["short"],label:"短线·几天",why:"留置、火灾、解禁都是公告后几天内定价的个股风险，节前解禁供给也集中在这几天。",verify:"本周后续披露与减持公告；京东方产线恢复与保险核损；永信至诚控制权表态。"},
+16:{tags:["long"],label:"长线·1年+",why:"医保目录1月1日实施后，药品进医院、放量和谈判价的影响贯穿全年销售，不是实施当天见分晓。",verify:"一季度相关药品销售；医院配备进度；商保目录支付情况。"},
+17:{tags:["short"],label:"短线·几天",why:"寒潮只持续两三天，取暖能源和假期旅游的脉冲随1月2日起回暖消退。",verify:"12月31日至1月2日实际降温；元旦假期南北客流与海南免税数据。"}};
+function periodHtml(id){
+  var p=PERIOD[id];if(!p)return'';
+  return blk('影响周期：'+p.label,'<p>'+p.why+'</p><p style="margin-top:8px"><b>验证时点：</b>'+p.verify+'</p>');
+}
+var STOCKS={
+1:{real:[["北方华创","002371","半导体设备，国产替代的卖铲人",""],["中微公司","688012","刻蚀等半导体设备",""],["寒武纪","688256","AI算力芯片",""],["北方稀土","600111","稀土开采冶炼，反制预期直接相关",""],["中国稀土","000831","稀土开采冶炼与贸易",""]],
+weak:[["深圳华强","000062","电子元器件分销渠道商，不是造芯片的；管制利好国产制造，对分销订单传导弱",""]]},
+2:{real:[["奇安信","688561","企业级网络安全产品与服务","12月29日 20CM涨停"],["启明星辰","002439","网络安全产品与服务，银行客户覆盖广","12月29日 涨停"],["天融信","002212","防火墙等安全硬件；已提示AI安全收入尚小","12月29日 涨停"],["云涌科技","688060","工业信息安全产品","12月29日 20CM涨停"]],
+weak:[["永信至诚","688244","业务真相关但29日晚公告实控人被留置——板块逻辑盖不住个股公告，单列提醒","12月29日 20CM涨停"],["东方中科","002819","主营电子测量仪器与系统集成，与银行网安预算关联间接","12月29日 涨停"]]},
+3:{real:[["比亚迪","002594","新能源整车，三档补贴都沾边",""],["长城汽车","601633","新能源皮卡首次进补贴清单",""],["赛力斯","601127","新能源整车，直接新购补上无旧车人群",""],["科沃斯","603486","扫地机器人，首次入选补贴清单",""],["美的集团","000333","家电龙头——家电退出中央补贴，是受影响一方",""]],
+weak:[["海尔智家","600690","同样是家电退出补贴的受影响方，被当成受益就是读反了",""]]},
+4:{real:[["山东黄金","600547","金矿开采，金价被利率压制时利润先受影响",""],["紫金矿业","601899","金铜矿开采，同样看金价脸色",""],["赤峰黄金","600988","黄金开采",""],["中国国航","601111","航空运输，汇率油价影响成本",""],["美的集团","000333","海外销售占比高，汇率影响换汇收入",""]],
+weak:[["老凤祥","600612","黄金首饰零售赚差价不是挖金子；金价大跌时库存可能减值",""]]},
+5:{real:[["京东集团","09618.HK","涅槃计划与五年采购意向的披露方",""],["埃斯顿","002747","工业机器人本体与核心部件",""],["汇川技术","300124","伺服电机与控制系统，机器人上游",""],["顺丰控股","002352","物流运营，无人车无人机应用场景方",""]],
+weak:[["中公教育","002607","职业培训机构，与京东签约的120多所学校无关；自身还有退市风险提示",""]]},
+6:{real:[["工商银行","601398","银行，防御板块示例：现金流与股息相对稳定",""],["农业银行","601288","银行，防御板块示例，非推荐",""],["中国神华","601088","煤炭与电力，防御板块示例",""],["长江电力","600900","水电公用事业，防御板块示例",""]],
+weak:[["绿地控股","600606","上午跌停，地产退市风险——指数小跌掩盖不了个股风险","12月30日上午 跌停"],["永泰能源","600157","上午跌停，已提示终止上市风险","12月30日上午 跌停"],["中公教育","002607","上午跌停，自身经营与退市风险提示在先","12月30日上午 跌停"]]},
+7:{real:[["中国船舶","600150","造船龙头，液化天然气船是重要船型",""],["中集集团","000039","液化天然气储运装备与罐箱",""],["深冷股份","300540","天然气液化设备",""],["万华化学","600309","化工龙头，欧洲成本上升时出口竞争力相对变强",""]],
+weak:[["欧派家居","603833","名字带「欧」，主营定制家居，与欧洲能源毫无关系",""]]},
+8:{real:[["紫金矿业","601899","南美有铜金矿产，所在地政策是变量",""],["洛阳钼业","603993","铜钴矿产，海外资产占比高",""],["天齐锂业","002466","锂矿锂盐，与智利锂资源关联深",""],["中国海油","600938","海上油气，油价与霍尔木兹风险直接相关",""]],
+weak:[["美克家居","600337","名字带「美」，主营家具零售，与拉美资源毫无关系",""]]},
+9:{real:[["北方稀土","600111","中国稀土龙头，海外稀土股大涨重估价格预期",""],["中国稀土","000831","稀土开采冶炼",""],["盛和资源","600392","稀土冶炼分离与贸易",""],["天齐锂业","002466","在澳大利亚有锂矿资产",""]],
+weak:[["澳洋健康","002172","名字带「澳」，主营医疗服务与纺织，与澳洲矿业无关",""]]},
+10:{real:[["索辰科技","688507","CAE工程仿真软件",""],["中望软件","688083","CAD工业设计软件",""],["华大九天","301269","EDA芯片设计工具，仿真验证环节",""],["霍莱沃","688682","电磁仿真与测试",""]],
+weak:[["科大讯飞","002230","语音与大模型应用，与工业物理仿真不是一门生意",""]]},
+11:{real:[["宁德时代","300750","硫化物全固态中试线、2027年小批量目标",""],["比亚迪","002594","2027年小批量固态电池落地节点",""],["先导智能","300450","锂电设备，中试线订单先行环节",""],["当升科技","300073","正极材料，固态路线材料供应商",""]],
+weak:[["天齐锂业","002466","锂矿原料商，固态量产与碳酸锂价格是两回事，原料端近日还在跌",""]]},
+12:{real:[["红豆股份","600400","红豆系参与开发西港特区；上市公司与集团项目关系先查年报",""],["中国交建","601800","旗下中国路桥投建运营金港高速",""],["一拖股份","601038","拖拉机等农机，对应鱼米走廊农机合作",""],["新洋丰","000902","化肥，对应鱼米走廊农资",""],["海大集团","002311","饲料与水产养殖服务",""]],
+weak:[["丝路视觉","300556","名字带「丝路」，主营CG数字视觉，与柬埔寨基建农业无关",""]]},
+14:{real:[["中际旭创","300308","高速光模块龙头，800G/1.6T出货主力",""],["新易盛","300502","高速光模块",""],["天孚通信","300394","光器件与封装",""],["源杰科技","688498","激光器芯片，上游缺料环节",""],["华工科技","000988","光模块与激光设备",""]],
+weak:[["长飞光纤","601869","光纤光缆为主，高速模块现货涨价传导弱得多",""]]},
+15:{real:[["永信至诚","688244","公告当事公司：实控人被留置","12月29日 20CM涨停"],["京东方A","000725","公告当事公司：墨西哥工厂火灾","12月29日 +1.71%"],["强一股份","688809","今日解禁193.9亿元，占流通盘200.8%",""],["梦网科技","002123","子公司合同诈骗涉预付款约2.34亿元",""]],
+weak:[["启明星辰","002439","同属网安板块但无自身负面公告，被情绪拖累与真出事要分开","12月29日 涨停"]]},
+16:{real:[["百利天恒","688506","双抗ADC创新药，新增名单相关",""],["药明巨诺","02126.HK","CAR-T疗法首次纳入医保",""],["信达生物","01801.HK","GLP-1等创新药进医保",""],["复宏汉霖","02696.HK","PD-1等生物药",""]],
+weak:[["国药一致","000028","医药分销零售，没有药品进新增名单，传导间接",""]]},
+17:{real:[["中国神华","601088","煤炭与电力，取暖用电用煤直接相关",""],["陕西煤业","601225","煤炭开采，寒潮推高现货需求预期",""],["新奥股份","600803","天然气销售，冬季用气高峰",""],["华能国际","600011","火力发电，负荷冲高时受益",""],["中国中免","601888","海南免税销售，南方旅游相对受益链条",""],["海南机场","600515","海南航空枢纽，客流变化直接相关",""],["中国电影","600977","五月天演唱会电影引进发行方",""],["万达电影","002739","院线终端，演唱会电影特典场与周边增量",""]],
+weak:[["雪人股份","002639","名字带「雪」，主营制冷设备，与取暖需求是反方向",""]]}
+};
+
+/* 历史上次日上涨概率：同类事件样本（编辑选样，口径逐条写明）× 东方财富板块指数日线实测。
+   次日=公告后第一个交易日收盘 vs 公告日收盘（不含公告当天盘中反应）；
+   3日/5日=公告后第3/5个交易日累计。概率=次日上涨次数÷样本数。
+   没有足够同类样本的条目不显示概率（HIST_NONE 写明缺什么），严禁用一两次涨跌冒充规律。 */
+var HIST={
+1:{board:"半导体",prob:20,up:1,n:5,med:[-1.27,-0.90,0.69],max:5.29,min:-5.77,
+ criteria:"美国收紧先进芯片对华出口的重大规则或许可公告，2022年以来5次（编辑选样，非全部涉华管制）",
+ cases:[["2022-10-07","美国发布先进芯片及设备出口管制",-5.77,-2.03,0.69],
+ ["2023-10-17","美国升级AI芯片出口管制",-2.08,-3.21,-3.44],
+ ["2024-12-02","美国扩大半导体设备与HBM管制",-1.27,-0.90,-1.06],
+ ["2025-01-13","美国发布AI扩散规则",5.29,4.25,6.85],
+ ["2025-04-15","英伟达披露H20出口中国需许可",-0.45,-0.75,0.76]],
+ note:"5次里次日只有1次上涨，且那次（2025年1月14日）A股整体反弹，不能全算管制消息本身。国产替代是长线逻辑，历史上管制升级后半导体板块次日多为下跌，先分清短线和长线。"},
+2:{board:"网络安全",prob:67,up:2,n:3,med:[0.04,-0.84,0.44],max:2.74,min:-1.34,
+ criteria:"重大网络攻击或安全事件公开披露，3次（编辑选样）",
+ cases:[["2022-09-05","西北工业大学遭境外网络攻击调查披露",0.04,-0.97,-0.27],
+ ["2023-07-26","武汉地震监测中心遭境外网络攻击通报",-1.34,0.06,0.53],
+ ["2024-07-19","CrowdStrike更新故障致全球IT中断",2.74,-0.84,0.44]],
+ note:"历史上次日上涨概率67%看着高，但样本只有3次、次日中位数只有+0.04%，涨的幅度很小。这次不同在于有实际资金损失和银行预算表态，订单是否落地要看招标，不能只看这个概率。"},
+3:{board:"新能源车",prob:67,up:4,n:6,med:[1.43,3.07,3.98],max:2.84,min:-1.21,
+ criteria:"全国性汽车消费补贴或购置税政策发布，2022年以来6次",
+ cases:[["2022-05-31","部分乘用车购置税减半",1.72,6.89,5.33],
+ ["2023-06-21","新能源车购置税减免延续至2027年",-1.21,0.27,3.32],
+ ["2024-03-13","国务院以旧换新行动方案发布",-0.84,3.45,3.95],
+ ["2024-04-26","汽车以旧换新补贴细则发布",2.84,4.11,2.61],
+ ["2024-07-25","以旧换新加力，报废补贴翻倍",2.30,2.69,6.60],
+ ["2025-01-08","2025年以旧换新加力扩围",1.14,-0.96,4.02]],
+ note:"口径敏感性：同一批事件若看「汽车整车」板块，次日3/6次上涨（50%），中位数+0.18%。板块选谁，历史上次日上涨概率就不同——口径写在这里，后台可改，改了要留痕。本次政策同时有家电数码退出补贴，历史样本没有这一项，不能照搬。"},
+7:{board:"天然气",prob:75,up:3,n:4,med:[0.61,-0.29,0.64],max:1.39,min:-2.69,
+ criteria:"扩类口径：欧盟对俄罗斯能源进口禁令或限制的宣布，2022年以来4次（煤炭、海运石油、石油限价、液化天然气转运限制）。公告日取欧盟正式通过或达成一致之日；公告日为非交易日时，以此前最后一个交易日收盘为基准",
+ cases:[["2022-04-08","欧盟第五轮制裁，禁止进口俄罗斯煤炭",-2.69,-1.38,-2.01],
+ ["2022-06-03","欧盟第六轮制裁，禁止进口俄罗斯海运石油",1.39,3.52,5.64],
+ ["2022-12-02","欧盟与G7就俄罗斯石油价格上限达成一致",0.80,-0.92,-2.18],
+ ["2024-06-24","欧盟第14轮制裁，首次限制俄罗斯液化天然气",0.43,0.33,3.28]],
+ note:"历史上次日上涨概率75%看着高，但样本只有4次，次日中位数只有+0.61%，3日中位数还是负的。局限更要看清：4次里只有1次是液化天然气，其余是煤炭和石油；2022年的3次处在俄乌冲突、欧洲气价暴涨的背景下，和现在气储偏低但气价在四个月低位不是同一环境。这次是已定禁令1月1日生效、不是新宣布禁令，传导要等1–2月天气和库存抽取验证，不能拿这个75%当次日看涨理由。"},
+8:{board:"军工",prob:83,up:10,n:12,med:[0.76,2.79,1.72],max:3.92,min:-3.47,
+ src:"中证军工指数（399967）日线（中证指数官网）；黄金为中证沪深港黄金产业股票指数（931238）日线。本次扩类时东方财富板块接口不可达，改用中证指数，成分与东方财富军工/黄金概念板块不同，概率不可与其它条目直接横比",
+ criteria:"扩类口径：大国军事行动、战争爆发或抓捕他国领导人的重大事件首日，2011年以来12次（编辑选样，含俄乌战争、巴以冲突、以伊冲突、美军空袭叙利亚与伊朗核设施、美军抓捕委内瑞拉总统等，不限古巴）。海湾战争（1991年）、阿富汗战争（2001年）、伊拉克战争（2003年）均在所用指数数据起始之前（军工指数数据始于2005年、黄金产业指数基日为2014年12月31日），剔除不计。事件日为北京时间日期；2025年6月13日以伊冲突爆发与6月22日美军空袭伊朗核设施是同一场战争的两个升级节点，观察窗口重叠，分别计入并在此标明",
+ cases:[["2011-03-19","多国对利比亚军事干预开始",0.50,1.34,2.09],
+ ["2015-09-30","俄罗斯开始空袭叙利亚境内目标",3.92,10.23,9.94],
+ ["2017-04-07","美军空袭叙利亚沙伊拉特空军基地",0.05,3.04,1.35],
+ ["2018-04-14","美英法联合空袭叙利亚",0.90,2.20,3.51],
+ ["2020-01-03","美军在伊拉克击杀伊朗将领苏莱曼尼",1.38,2.99,1.21],
+ ["2022-02-24","俄罗斯全面进攻乌克兰，俄乌战争爆发",-0.28,2.59,-0.70],
+ ["2023-10-07","哈马斯袭击以色列，巴以新一轮冲突爆发",0.61,-0.82,-2.39],
+ ["2024-02-03","美军空袭伊拉克和叙利亚境内目标（北京时间）",-3.47,8.18,11.35],
+ ["2025-06-13","以色列袭击伊朗，以伊十二日战争爆发",0.08,0.64,-2.03],
+ ["2025-06-22","美军空袭伊朗三处核设施",1.66,5.25,6.23],
+ ["2026-01-03","美军袭击委内瑞拉并抓捕总统马杜罗",2.50,5.06,13.54],
+ ["2026-02-28","美国与以色列联合袭击伊朗",2.35,-3.41,-1.89]],
+ note:"军工12次里次日10次上涨，但要看清三点：一是口径不含事件当天反应——战争消息多在当天已定价（如2022年2月24日俄乌战争爆发当天军工已涨、次日反而跌0.28%），这个83%看的是第二天还涨不涨，不是事件本身的总涨幅；二是多次事件落在周末或长假前，次日实际是假期后第一个交易日，涨幅里混着假期期间的全球市场变化（2015年国庆、2023年国庆、2026年元旦）；三是2024年2月5日军工跌3.47%那次正值A股整体大跌，不能全算空袭本身。这次古巴事件本身不在样本内，油轮遇袭是否重复、油价是否持续上涨，仍要看后续事实，不能拿83%当军工必涨的理由。",
+ alt:{board:"黄金产业",prob:55,up:6,n:11,med:[0.07,-0.06,0.44],max:6.88,min:-1.87,
+ cases:[["2015-09-30","俄罗斯开始空袭叙利亚境内目标",4.08,13.20,11.97],
+ ["2017-04-07","美军空袭叙利亚沙伊拉特空军基地",-1.24,0.40,1.40],
+ ["2018-04-14","美英法联合空袭叙利亚",-0.10,-1.36,-1.95],
+ ["2020-01-03","美军在伊拉克击杀伊朗将领苏莱曼尼",4.80,5.35,-0.62],
+ ["2022-02-24","俄罗斯全面进攻乌克兰，俄乌战争爆发",-1.73,-1.47,0.44],
+ ["2023-10-07","哈马斯袭击以色列，巴以新一轮冲突爆发",0.07,-0.85,-0.73],
+ ["2024-02-03","美军空袭伊拉克和叙利亚境内目标（北京时间）",-1.87,3.97,5.75],
+ ["2025-06-13","以色列袭击伊朗，以伊十二日战争爆发",-1.82,-2.35,-5.40],
+ ["2025-06-22","美军空袭伊朗三处核设施",0.55,-0.06,1.46],
+ ["2026-01-03","美军袭击委内瑞拉并抓捕总统马杜罗",2.72,4.48,7.07],
+ ["2026-02-28","美国与以色列联合袭击伊朗",6.88,-1.49,-4.60]],
+ note:"黄金和军工不一样：11次里次日只有6次上涨，中位数接近零。避险买盘常在事件当天或假期里先冲高，第二天回落并不少见（俄乌战争、以伊冲突爆发次日黄金股都是跌的）。2011年利比亚那次黄金产业指数尚无数据，未计入，所以黄金是11次、军工是12次。"}},
+9:{board:"稀土产业",prob:56,up:9,n:16,med:[0.78,0.79,1.31],max:7.17,min:-7.61,
+ src:"中证稀土产业指数（930598）日线（中证指数官网）；稀有金属为中证稀有金属主题指数（930632）日线。本次扩类时东方财富板块接口不可达，改用中证指数并对全部16次同口径重算，成分与东方财富稀土永磁、小金属板块不同；原7次29%为东方财富稀土永磁口径，不可与新数直接横比（见更正记录第9条）",
+ criteria:"扩类口径：稀有矿产出口管制/政策收紧，2019年以来16次。包括稀土、镓锗、石墨、锑、钨等中国出口管制宣布10次（镓锗、石墨、稀土技术禁出口、锑、镓锗锑对美不予许可、钨碲铋钼铟、7种中重稀土、稀土扩围、对日两用物项管制、美稀土企业列入管控名单）；稀土政策收紧信号与法规清单4次（2019年考察江西稀土企业引发管制预期、2021年稀土管理条例征求意见、2024年稀土管理条例公布、两用物项出口管制清单发布）；海外稀有矿产股在中国管制背景下异动2次（2025年7月MP Materials获美国防部入股单日涨超50%、10月美澳关键矿产协议后澳稀土股大涨）。同一宣布引发的海外异动不重复计入（如2025年10月扩围后澳股大涨只算扩围那次）；2025年11月暂停实施属放松，未计入；本次12月23–29日澳稀土股异动是当前事件，未计入历史样本。事件日为宣布日（海外事件为当地宣布日），事件日为非交易日时以此前最后一个交易日收盘为基准",
+ cases:[["2019-05-20","考察江西稀土企业，出口管制预期升温",7.17,3.15,4.02],
+ ["2021-01-15","稀土管理条例征求意见稿发布",3.78,4.92,10.77],
+ ["2023-07-03","镓、锗出口管制公告",0.56,1.81,0.53],
+ ["2023-10-20","石墨出口管制公告",-3.45,-0.53,2.07],
+ ["2023-12-21","稀土提炼加工利用技术列入禁止出口目录",0.99,0.64,4.15],
+ ["2024-06-29","稀土管理条例公布",2.21,-1.22,-1.95],
+ ["2024-08-15","锑及超硬材料出口管制公告",-0.71,-2.10,-2.64],
+ ["2024-11-15","两用物项出口管制清单发布",-2.25,0.94,0.54],
+ ["2024-12-03","镓、锗、锑对美原则上不予许可",-0.12,-0.50,-0.83],
+ ["2025-02-04","钨、碲、铋、钼、铟出口管制公告",1.95,7.58,6.87],
+ ["2025-04-04","7种中重稀土出口管制公告",-7.61,-5.26,-4.38],
+ ["2025-07-10","海外异动：MP Materials获美国防部入股涨超50%",5.17,3.92,4.92],
+ ["2025-10-09","稀土管制扩围六项公告",-2.89,1.09,-2.05],
+ ["2025-10-20","海外异动：美澳关键矿产协议签署，澳稀土股大涨",1.32,-0.82,4.23],
+ ["2026-01-06","加强两用物项对日本出口管制",3.19,5.58,7.24],
+ ["2026-06-22","MP Materials、USA Rare Earth列入出口管制管控名单",-6.00,-5.68,-10.67]],
+ note:"口径敏感性必须看清：扩类后历史上次日上涨概率56%（9/16），但只看10次严格的中国出口管制宣布，次日只有4次上涨（40%，中位数-0.41%）；把概率抬上去的是政策信号、法规清单和海外异动那6次，其中5次次日上涨。换句话说，管制真正宣布之后，A股稀土次日并不占优；海外稀土股先涨、或政策预期升温时，A股次日跟涨更常见。这次是澳股先涨、官方尚未宣布新管制，情形更接近后一类，但那一类样本只有6次，不能把56%读成必涨。局限：16次横跨2019–2026年，事件性质并不相同（预期、征求意见、法规、管制宣布、海外入股协议混在一起），大盘环境没有剥离——2025年4月7日次日-7.61%是全球关税冲击下A股大跌，不全是稀土管制本身；2026年6月23日-6.00%同样混着当日市场环境。2019年那次次日+7.17%是当天涨停潮的延续。指数成分也会随时间调整。",
+ alt:{board:"稀有金属",prob:56,up:9,n:16,med:[0.47,1.25,1.52],max:5.81,min:-8.62,
+ cases:[["2019-05-20","考察江西稀土企业，出口管制预期升温",5.81,2.90,2.26],
+ ["2021-01-15","稀土管理条例征求意见稿发布",4.04,4.06,12.50],
+ ["2023-07-03","镓、锗出口管制公告",0.33,0.71,0.86],
+ ["2023-10-20","石墨出口管制公告",-3.45,-1.48,1.57],
+ ["2023-12-21","稀土提炼加工利用技术列入禁止出口目录",2.22,2.16,6.25],
+ ["2024-06-29","稀土管理条例公布",1.53,-0.56,-1.12],
+ ["2024-08-15","锑及超硬材料出口管制公告",-0.44,-0.57,-1.81],
+ ["2024-11-15","两用物项出口管制清单发布",-1.99,3.81,1.48],
+ ["2024-12-03","镓、锗、锑对美原则上不予许可",-0.58,-0.63,-1.31],
+ ["2025-02-04","钨、碲、铋、钼、铟出口管制公告",0.61,4.35,3.30],
+ ["2025-04-04","7种中重稀土出口管制公告",-8.62,-6.23,-4.60],
+ ["2025-07-10","海外异动：MP Materials获美国防部入股涨超50%",2.94,1.82,2.84],
+ ["2025-10-09","稀土管制扩围六项公告",-3.27,-1.24,-4.09],
+ ["2025-10-20","海外异动：美澳关键矿产协议签署，澳稀土股大涨",1.27,1.79,7.16],
+ ["2026-01-06","加强两用物项对日本出口管制",1.82,2.56,5.36],
+ ["2026-06-22","MP Materials、USA Rare Earth列入出口管制管控名单",-6.09,-4.65,-8.47]],
+ note:"换成稀有金属指数（成分含锂、钨、钼等，不只是稀土），结论一样：16次里次日9次上涨，历史上次日上涨概率56%，中位数+0.47%。两个指数同向，说明56%不是挑指数挑出来的；但严格管制宣布子样本在稀有金属上同样只有4/10次上涨，口径敏感性不变。"}},
+10:{board:"人工智能产业",prob:63,up:5,n:8,med:[1.21,2.64,2.96],max:6.14,min:-1.54,
+ src:"中证人工智能产业指数（931071）日线（中证指数官网）；本次扩类时东方财富板块接口不可达，改用中证指数，成分与东方财富概念板块不同",
+ criteria:"扩类口径：重大AI模型发布，2022年以来8次（编辑选样，非全部模型发布；发布日为发布方当地日期）。物理AI仿真模型本身没有历史样本，这里扩到AI模型发布这一类，回答的是「大模型发布后AI板块次日动不动」，不是物理仿真公司的历史",
+ cases:[["2022-11-30","OpenAI发布ChatGPT",2.37,3.40,3.11],
+ ["2023-03-14","OpenAI发布GPT-4",-0.60,2.48,2.82],
+ ["2023-11-06","OpenAI发布GPT-4 Turbo",1.97,2.80,3.73],
+ ["2024-02-15","OpenAI公布Sora文生视频模型",6.14,4.86,8.37],
+ ["2024-05-13","OpenAI发布GPT-4o",-0.45,-1.02,1.53],
+ ["2024-09-12","OpenAI发布o1-preview推理模型",0.45,0.77,1.02],
+ ["2025-01-20","DeepSeek发布R1推理模型",2.11,1.81,1.70],
+ ["2025-08-07","OpenAI发布GPT-5",-1.54,4.59,9.19]],
+ note:"局限要看清：样本全是语言或视频大模型，没有一次是物理仿真模型；Sora那次发布在春节假期，次日是节后第一个交易日，涨幅混着假期因素。物理AI这次是企业自测口径、尚无付费客户验证，和大模型发布的历史概率不能直接画等号。"},
+11:{board:"固态电池",prob:67,up:2,n:3,med:[0.10,2.43,-0.69],max:0.36,min:-4.22,
+ criteria:"头部车企或电池厂公开披露全固态量产/装车时间表，3次（编辑选样，非全部披露）",
+ cases:[["2024-04-12","广汽披露全固态电池2026年上车",-4.22,-5.00,-6.79],
+ ["2025-02-17","比亚迪披露全固态2027年示范装车",0.10,3.19,5.53],
+ ["2025-05-17","国轩高科发布金石全固态电池",0.36,2.43,-0.69]],
+ note:"历史上次日上涨概率67%但样本只有3次，次日最大涨幅只有+0.36%；2024年4月那次披露前板块已大涨，次日跌4.22%。量产时间表披露本身，历史上没有带来次日大涨。"},
+12:{board:"一带一路",prob:38,up:3,n:8,med:[-0.73,-0.66,-0.71],max:1.06,min:-1.41,
+ criteria:"扩类口径：中国与他国重大合作宣布——一带一路高峰论坛成果、领导人访问联合声明或联合公报、标志性项目开通，2017年以来8次，覆盖东南亚、中东、欧洲、非洲和多边峰会，不限柬埔寨（只看柬埔寨双走廊，历史上只有2023年一次，算不出概率）。公告日取主要宣布日；公告日为非交易日时，以此前最后一个交易日收盘为基准。雅万高铁2023年10月17日开通与第三届高峰论坛同周，观察窗口重叠，未重复计入",
+ cases:[["2017-05-14","首届一带一路高峰论坛开幕，宣布丝路基金增资等成果",0.26,-0.60,-0.78],
+ ["2021-12-03","中老铁路全线开通运营",-1.16,-0.67,-0.72],
+ ["2022-12-09","首届中阿峰会举行，中沙发表联合声明",-1.11,-1.27,-1.92],
+ ["2023-03-10","中沙伊三方联合声明，沙伊恢复外交关系",1.06,1.70,1.16],
+ ["2023-09-16","中柬联合公报提出工业发展走廊和鱼米走廊",0.56,-0.62,0.22],
+ ["2023-10-18","第三届一带一路高峰论坛，宣布八项行动",-1.41,-4.55,-0.36],
+ ["2024-05-09","中匈关系提升为新时代全天候全面战略伙伴关系",-0.35,-0.65,-0.71],
+ ["2024-09-05","中非合作论坛北京峰会开幕，宣布十大伙伴行动",-1.36,-1.24,-1.78]],
+ note:"8次里次日只有3次上涨，中位数是跌的。合作宣布多是长线事项，项目签约、融资、建设以年计，宣布当天没有合同金额落到上市公司；峰会和访问日程提前公布，预期也容易提前反映。这次柬埔寨是「加快」已有双走廊、不是新宣布，历史上这类消息次日更不能指望板块上涨，要看的是后续项目合同，不是宣布本身。局限：每次的国家、项目和大盘环境都不同，2023年10月那次3日跌4.55%，当周A股整体下跌，不能全算论坛本身；板块成分也会随时间调整。这个概率回答的是「宣布后板块次日动不动」，不回答合作本身的长期价值。"},
+13:{board:"A股能源（油气）",win:"次周",weekly:true,prob:32,up:10,n:31,
+ boards:[["A股能源（油气）",32,10,-0.95,13.14,-7.42],["A股煤炭",29,9,-1.03,13.89,-8.83],["A股半导体",39,12,-1.10,8.51,-9.90]],
+ criteria:"代理口径：美股ETF历史资金流没有免费可核实的历史序列，这里用价格轮动做代理——2017年以来，美股能源ETF（XLE）单周涨幅跑赢半导体ETF（SMH）达8个百分点以上，或XLE周涨超过4%且SMH周跌的周次，共31周（按规则全选，不挑方向；2025年没有一周达到这个量级）。本次XLE近5日涨4.41%、SMH跌3.67%，相差约8.1个百分点，正好在这个量级",
+ src:"美股XLE、SMH复权日线（Yahoo Finance）；A股为中证指数官网日线：中证能源（000928，以油气为主）、中证煤炭（399998）、中证半导体产业（931865）。「次周」指信号周周五之后A股5个交易日的累计涨跌（以信号周最后一个A股交易日收盘为基准），不是自然周；信号周与春节、国庆假期重叠时，这5个交易日会跨两三周日历时间",
+ cases:[
+ ["2017-12-01",2.65,-6.04,-2.06,-4.43,0.46],
+ ["2019-01-04",4.94,-0.41,3.50,3.23,3.16],
+ ["2020-04-03",5.29,-2.57,-0.26,-0.19,-5.82],
+ ["2020-11-13",17.11,-0.41,3.66,4.70,-2.49],
+ ["2021-02-26",4.27,-5.09,2.94,5.50,-0.19],
+ ["2021-03-05",9.97,-5.05,0.63,3.31,-9.90],
+ ["2021-05-07",8.58,0.25,-0.18,-2.72,1.08],
+ ["2021-10-01",5.78,-5.84,-7.42,-7.82,-3.63],
+ ["2021-10-08",5.07,-0.68,-3.11,-0.15,1.44],
+ ["2022-01-07",10.52,-3.85,-1.29,-1.19,-0.70],
+ ["2022-01-21",-3.19,-11.46,-6.33,-8.83,-4.11],
+ ["2022-01-28",5.09,-3.70,13.14,13.89,-4.65],
+ ["2022-03-04",9.22,-5.59,-3.64,-3.23,-1.10],
+ ["2022-04-08",3.21,-7.00,2.98,5.29,-5.12],
+ ["2022-05-06",10.34,1.23,-0.09,-0.68,8.16],
+ ["2022-07-01",1.38,-9.33,-3.05,-3.84,1.61],
+ ["2022-08-26",4.25,-5.24,-3.15,-4.44,-0.20],
+ ["2022-10-07",13.58,1.88,-0.95,-2.54,-9.13],
+ ["2022-12-23",4.26,-3.65,0.03,-0.24,2.74],
+ ["2023-02-10",4.94,-1.98,-0.72,-0.33,-3.67],
+ ["2023-08-11",3.43,-5.21,-1.12,-1.91,-5.53],
+ ["2024-04-19",-1.21,-9.73,-5.04,-7.40,4.73],
+ ["2024-07-19",2.04,-9.59,-4.63,-3.80,-5.89],
+ ["2024-11-15",1.05,-7.48,-0.68,-1.03,-2.31],
+ ["2026-02-06",4.31,-0.45,1.46,1.54,2.97],
+ ["2026-03-27",6.17,-2.73,-1.32,-6.41,-3.47],
+ ["2026-05-15",6.71,-1.80,-3.11,-4.16,8.51],
+ ["2026-06-26",0.85,-7.31,2.11,2.83,-2.51],
+ ["2026-07-17",4.72,-8.92,5.83,3.49,6.62],
+ ["2026-10-16",4.86,-10.53,-2.49,-4.96,-8.51],
+ ["2026-11-20",-6.85,-17.81,-1.53,-0.48,6.26]],
+ note:"结果和直觉相反，要看清：31周里A股能源次周只有10周上涨，中位数-0.95%；煤炭9周上涨，中位数-1.03%；半导体12周上涨，中位数-1.10%。也就是说，历史上美股出现这种「能源强、芯片弱」的轮动周之后，A股能源和煤炭次周多数没有跟涨，半导体也只是跌多涨少。原因不难理解：这种轮动周常出现在油价急涨或芯片急跌时，A股能源股往往在同一周已经先涨过，次周反而兑现回落；A股煤炭更多看国内煤价，不照抄美股。局限更要明说：一是价格不等于资金流——价格涨可能只是空头回补，没有新钱申购，本次SOXX流出约50亿美元是资金流数据，历史样本只有价格代理，两者不能画等号；二是31周里有3周XLE本身也在跌、只是SMH跌得更多（如2026年11月20日那周），那是芯片崩跌周，不是钱进能源周，剔除这3周后能源次周上涨概率是36%（10/28），结论不变；三是2022年1月28日那周次周能源涨13.14%，是春节假期后油价因乌克兰局势急涨的特殊周，拉高了最大值，中位数不受它影响。这次能不能跟，要看油价和国内煤价本身，不能拿美股轮动直接推A股能源次周涨跌。"},
+16:{board:"创新药",prob:50,up:2,n:4,med:[0.63,0.17,-0.06],max:1.31,min:-0.37,
+ criteria:"国家医保药品目录年度公布；创新药板块指数2022年10月起有数据，取2023年以来4轮",
+ cases:[["2023-01-18","2022年医保目录公布，新增111种",1.31,1.19,1.34],
+ ["2023-12-13","2023年医保目录公布，新增126种",-0.37,-2.95,-4.77],
+ ["2024-11-28","2024年医保目录公布，新增91种",1.26,3.27,1.89],
+ ["2025-12-07","2025年医保目录公布，新增114种",0.00,-0.84,-1.46]],
+ note:"谈判结果企业通常提前知悉，预期在公布前已反映，公布次日涨跌接近抛硬币。医保的钱在实施后放量，不在公布日。"},
+17:{board:"煤炭",prob:50,up:3,n:6,med:[0.96,-0.13,-0.69],max:4.30,min:-4.44,
+ src:"中证煤炭指数（399998）日线（中证指数官网）；本次扩类时东方财富板块接口不可达，改用中证指数，成分与东方财富概念板块不同",
+ criteria:"扩类口径：中央气象台寒潮橙色预警（最高级别）及同等强度的全国性极端寒潮过程，2016年以来6次（编辑选样，非全部寒潮预警；2016年1月为霸王级寒潮过程开始日）。只看煤炭板块，燃气、电力、旅游的历史表现未一并计算",
+ cases:[["2016-01-21","霸王级寒潮过程开始（1月21日至25日）",3.55,-1.11,-3.12],
+ ["2016-11-21","中央气象台发布寒潮橙色预警",2.80,0.86,1.87],
+ ["2020-12-28","中央气象台发布寒潮橙色预警",-4.44,-2.96,-3.35],
+ ["2022-11-27","中央气象台发布寒潮橙色预警",-1.13,1.74,-0.34],
+ ["2023-12-14","中央气象台发布寒潮橙色预警",-0.88,-1.30,-1.03],
+ ["2024-02-18","中央气象台发布寒潮橙色预警",4.30,4.67,8.41]],
+ note:"6次里次日3次上涨、3次下跌，接近抛硬币。寒潮预报提前数天可见，煤炭股常在预警前已先涨，预警发布次日反而兑现回落（2020年、2023年都是如此）；2024年2月那次预警在春节假期，次日是节后第一个交易日，涨幅混着假期因素。这次寒潮只持续两三天，煤炭的概率不能套到旅游和海南免税上。"}
+};
+var HIST_NONE={
+4:"已尝试扩类到「美债收益率单日大幅上行」，但本期未拿到可核实的美债收益率历史序列，未硬凑样本。需要美债拍卖或收益率历史数据库后，再按相同口径计算。",
+5:"需要企业大额采购意向披露的事件库，并区分意向与已签合同。本期样本不足。",
+6:"需要全A涨跌家数历史序列：以「下跌家数占比超过八成」定义同类极端日，再看次日广度修复的概率。今天指数只是微跌、用指数大跌日做代理与今天情形不符，未硬凑样本。",
+14:"需要光模块现货价格历史序列：以现货涨价幅度定义同类事件，再看光通信模块板块表现。本期只有单期报价报道，样本不足。",
+15:"需要涨停股次日负面公告事件库，且留置、火灾、解禁要分开统计；三类风险混在一起算概率会误导，本期不显示。",
+};
+function pct(v){return (v>0?'+':'')+v.toFixed(2)+'%';}
+function histHtml(id){
+  var h=HIST[id];
+  if(!h){
+    return '<section class="blk histblk"><h4>历史上类似消息，后来怎样</h4>'
+      +'<p class="prob-big">样本不足，暂不显示概率。</p>'
+      +'<p class="hist-note">'+(HIST_NONE[id]||'同类事件样本不足。')
+      +'没有足够同类样本时不给百分比，避免用一两次涨跌冒充规律。待接入历史事件数据库后，按与其它条目相同的口径计算并在此展示。</p></section>';
+  }
+  if(h.weekly){
+    var wrows=h.cases.map(function(c){
+      return '<div class="case-row"><span class="cd2">'+c[0]+'</span><span>XLE '+pct(c[1])+' · SMH '+pct(c[2])+'</span>'
+        +'<span class="num">'+pct(c[3])+'</span><span class="num">'+pct(c[4])+'</span><span class="num">'+pct(c[5])+'</span></div>';
+    }).join('');
+    return '<section class="blk histblk"><h4>历史上类似轮动，后来怎样</h4>'
+      +'<p class="prob-big">历史上次周上涨概率 <b>'+h.prob+'%</b>·样本'+h.n+'周（美股能源强、芯片弱的轮动周共 '+h.n+' 周，A股能源次周 '+h.up+' 周上涨）</p>'
+      +'<div class="hist-stats">'+h.boards.map(function(b){
+          return '<div><span>'+b[0]+'次周上涨概率</span><b>'+b[1]+'%（'+b[2]+'/'+h.n+'）</b></div>'
+            +'<div><span>'+b[0]+'次周中位数</span><b>'+pct(b[3])+'</b></div>';}).join('')+'</div>'
+      +'<div class="case-head"><span>信号周周五</span><span>当周美股</span><span class="num">能源次周</span><span class="num">煤炭次周</span><span class="num">半导体次周</span></div>'
+      +wrows
+      +'<p class="hist-note"><b>样本口径：</b>'+h.criteria+'。数据：'+h.src+'。次周最大 / 最小：能源 '+pct(h.boards[0][4])+' / '+pct(h.boards[0][5])+'，煤炭 '+pct(h.boards[1][4])+' / '+pct(h.boards[1][5])+'，半导体 '+pct(h.boards[2][4])+' / '+pct(h.boards[2][5])+'。</p>'
+      +'<p class="hist-note">'+h.note+'</p>'
+      +'<p class="hist-note">不确定性：样本 '+h.n+' 周，多一周或少一周上涨，历史上次周上涨概率差约 '+Math.round(100/h.n)+' 个百分点。历史上次周上涨概率不是对下周的预测，不保证这次涨跌。</p></section>';
+  }
+  function caseRows(cases){return cases.map(function(c){
+    return '<div class="case-row"><span class="cd2">'+c[0]+'</span><span>'+c[1]+'</span>'
+      +'<span class="num">'+pct(c[2])+'</span><span class="num">'+pct(c[3])+'</span><span class="num">'+pct(c[4])+'</span></div>';
+  }).join('');}
+  function statsHtml(x){return '<div class="hist-stats">'
+    +'<div><span>次日涨跌中位数</span><b>'+pct(x.med[0])+'</b></div>'
+    +'<div><span>3日累计中位数</span><b>'+pct(x.med[1])+'</b></div>'
+    +'<div><span>5日累计中位数</span><b>'+pct(x.med[2])+'</b></div>'
+    +'<div><span>次日最大 / 最小</span><b>'+pct(x.max)+' / '+pct(x.min)+'</b></div></div>';}
+  var rows=caseRows(h.cases);
+  return '<section class="blk histblk"><h4>历史上类似消息，后来怎样</h4>'
+    +'<p class="prob-big">历史上次日上涨概率 <b>'+h.prob+'%</b>·样本'+h.n+'次（历史同类事件 '+h.n+' 次，'+h.board+'板块次日 '+h.up+' 次上涨）</p>'
+    +statsHtml(h)
+    +'<div class="case-head"><span>事件日</span><span>同类事件</span><span class="num">次日</span><span class="num">3日</span><span class="num">5日</span></div>'
+    +rows
+    +'<p class="hist-note"><b>样本口径：</b>'+h.criteria+'。指数为'+(h.src||('东方财富「'+h.board+'」板块指数'))+'；次日指事件后第一个交易日收盘相对事件日收盘（事件日为非交易日时，以此前最后一个交易日收盘为基准），不含事件当天盘中反应；3日、5日为事件后第3、第5个交易日累计涨跌。</p>'
+    +'<p class="hist-note">'+h.note+'</p>'
+    +(h.alt?('<p class="prob-big" style="margin-top:14px">'+h.alt.board+'板块：历史上次日上涨概率 <b>'+h.alt.prob+'%</b>·样本'+h.alt.n+'次（次日 '+h.alt.up+' 次上涨）</p>'
+      +statsHtml(h.alt)
+      +'<div class="case-head"><span>事件日</span><span>同类事件</span><span class="num">次日</span><span class="num">3日</span><span class="num">5日</span></div>'
+      +caseRows(h.alt.cases)
+      +'<p class="hist-note">'+h.alt.note+'</p>'):'')
+    +'<p class="hist-note">不确定性：样本只有 '+h.n+' 次，多一次或少一次上涨，历史上次日上涨概率就差约 '+Math.round(100/h.n)+' 个百分点；每次的大盘环境也不同。历史上次日上涨概率不是对明天的预测，不保证这次涨跌。</p></section>';
+}
+var state={cat:"全部",view:"bubble"};
+var bubblesEl=document.getElementById('bubbles'),listEl=document.getElementById('list');
+function stockRows(list){
+  return list.map(function(s){
+    var mv=s[3]?'<span class="mv '+(s[3].indexOf('-')>-1?'down':'up')+'">'+s[3]+'</span>':'';
+    var cd=s[1]?'<span class="cd">'+s[1]+'</span>':'';
+    return '<div class="stk">'+mv+'<span class="nm">'+s[0]+'</span>'+cd+'<div class="why">'+s[2]+'</div></div>';
+  }).join('');
+}
+function stocksHtml(id){
+  var g=STOCKS[id];if(!g)return'';
+  return '<section class="stocks"><h4>相关股票</h4>'
+    +'<p class="note">业务相关示例，非推荐；不排名、不构成买卖建议。涨跌为标注日期的收盘表现。</p>'
+    +'<div class="stk-group real"><h5>真相关（主营业务直接沾边）</h5>'+stockRows(g.real)+'</div>'
+    +'<div class="stk-group weak"><h5>蹭概念（关联弱，先看主营）</h5>'+stockRows(g.weak)+'</div></section>';
+}
+function filtered(){
+  return ITEMS.filter(function(x){
+    if(state.cat==="全部")return true;
+    if(state.cat==="大政策")return LEVEL[x.id].lv!=="normal";
+    /* 海外：按 OVERSEAS 判定（含 cat 为冷门关联的中柬双走廊），不只看 cat 字段 */
+    if(state.cat==="海外")return !!OVERSEAS[x.id];
+    if(state.cat==="短线")return PERIOD[x.id].tags.indexOf("short")>-1;
+    if(state.cat==="长线")return PERIOD[x.id].tags.indexOf("long")>-1;
+    /* 高概率：有真实历史样本且历史上次日上涨概率≥60%，按该概率从高到低排 */
+    if(state.cat==="高概率")return HIST[x.id]&&HIST[x.id].prob>=60;
+    return x.cat===state.cat;})
+    .sort(function(a,b){
+      if(state.cat==="高概率"&&HIST[b.id].prob!==HIST[a.id].prob)return HIST[b.id].prob-HIST[a.id].prob;
+      return SCORE[b.id]-SCORE[a.id];});
+}
+/* 圆圈紧凑排布：最大的放中间偏上，其余依次贴着已放的圆找位置 */
+function pack(items,W,H,scale){
+  /* 间距要容得下顶部徽标行（金色政策+蓝边海外）凸出的部分，免得压住相邻泡泡的概率签 */
+  var gap=W<560?17:18,cx=W/2,cy=H*0.5,placed=[];
+  for(var i=0;i<items.length;i++){
+    var r=diaUnits(items[i].id)*scale/2,best=null,bestScore=1e18;
+    if(i===0){best={x:cx,y:cy,r:r};}
+    else{
+      for(var j=0;j<placed.length;j++){
+        var p=placed[j],dist=r+p.r+gap;
+        for(var a=0;a<360;a+=3){
+          var rad=a*Math.PI/180,x=p.x+Math.cos(rad)*dist,y=p.y+Math.sin(rad)*dist;
+          if(x<r+5||x>W-r-5||y<r+13||y>H-r-5)continue;
+          var ok=true;
+          for(var k=0;k<placed.length;k++){
+            var q=placed[k],dx=x-q.x,dy=y-q.y,need=r+q.r+gap-0.5;
+            if(dx*dx+dy*dy<need*need){ok=false;break;}
+          }
+          if(!ok)continue;
+          var ex=(x-cx)/(W/2),ey=(y-cy)/(H/2),s=ex*ex*0.5+ey*ey;
+          if(s<bestScore){bestScore=s;best={x:x,y:y,r:r};}
+        }
+      }
+    }
+    if(!best)return null;
+    placed.push(best);
+  }
+  return placed;
+}
+function layout(items){
+  var W=bubblesEl.clientWidth||360,H=bubblesEl.clientHeight||700;
+  var maxD=Math.min(360,W*0.9,H*0.66),hi=maxD/diaUnits(items[0].id),lo=0.4;
+  var placed=pack(items,W,H,hi);
+  if(placed)return{placed:placed,scale:hi};
+  for(var n=0;n<24;n++){
+    var mid=(lo+hi)/2,p=pack(items,W,H,mid);
+    if(p){lo=mid;placed=p;}else{hi=mid;}
+  }
+  return{placed:placed,scale:lo};
+}
+function render(){
+  var items=filtered();
+  bubblesEl.style.display=state.view==="bubble"?"block":"none";
+  listEl.style.display=state.view==="list"?"flex":"none";
+  if(state.view==="bubble"){
+    var lay=layout(items);
+    bubblesEl.innerHTML=items.map(function(x,i){
+      var p=lay.placed[i],d=p.r*2,kw=KW[x.id],sec=SECTOR[x.id];
+      /* 标题已预先断行：字号按最长一行算，长句在小泡泡里也完整放得下 */
+      var kwLines=kw.split('\n');
+      var maxLine=Math.max.apply(null,kwLines.map(function(t){
+        return t.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff，。：？、]/.test(c)?1:0.6);},0);}));
+      /* 历史上次日上涨概率签优先上泡（有真实样本才有签），替代周期签的位置；
+         无样本的大泡仍显示周期签。周期始终在详情和列表里 */
+      var hist=HIST[x.id];
+      var showPeriod=!hist&&d>=98;
+      var fs=Math.min(Math.max(12,Math.min(26,d*0.148)),(d-20)/maxLine);
+      var lv0=LEVEL[x.id].lv!=="normal";
+      fs=Math.min(fs,(d-(lv0?58:50)+((showPeriod||hist)?0:14)-(hist?18:0))/(kwLines.length*1.2));
+      /* 小泡带两行概率签时再压标题：免得标题顶到量级徽章、宽出圆上部弦宽 */
+      if(hist)fs=Math.min(fs,(d*(d<100?0.66:0.76))/maxLine);
+      fs=Math.max(hist&&d<100?7.6:8.5,fs);
+      var units=sec.split('').reduce(function(n,c){return n+(c==='·'?0.5:1);},0);
+      var ss=Math.max(8,Math.min(Math.max(9.5,Math.min(15,d*0.072)),((d-12)*0.96-12)/units));
+      var money=MONEY[x.id];
+      var munits=money.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff↑↓]/.test(c)?1:(c===' '?0.35:0.55));},0);
+      var ms=Math.max(8,Math.min(Math.max(9.5,Math.min(15.5,d*0.074)),((d-12)*0.96-12)/munits));
+      if(hist&&d<100){ss=Math.min(ss,8.5);ms=Math.min(ms,8.5);}
+      var lv=LEVEL[x.id];
+      var ov=OVERSEAS[x.id];
+      /* 金色政策徽标与蓝边海外徽标并排在顶部徽标行；两个都有时字号各压一档，免得宽出太多 */
+      var bothBadges=lv.lv!=="normal"&&!!ov;
+      var goldFs=Math.max(8.5,Math.min(bothBadges?10:13,d*0.078));
+      var ovFs=Math.max(8,Math.min(bothBadges?9.5:11.5,d*0.072));
+      var badges=(lv.lv==="normal"?"":'<span class="badge '+lv.lv+'" style="font-size:'+goldFs+'px">'+lv.label+'</span>')
+        +(ov?'<span class="badge overseas" style="font-size:'+ovFs+'px">海外·'+ov+'</span>':'');
+      var badge=badges?'<span class="badge-row">'+badges+'</span>':'';
+      var period=showPeriod?'<span class="period" style="font-size:'+Math.max(8.5,Math.min(12,d*0.064))+'px">'+PERIOD[x.id].label+'</span>':'';
+      /* 两行断在「上涨／概率」之间，拼起来即「历史上次日上涨概率 X%·样本N次」；
+         字号按较长一行与泡泡下半部弦宽算，保证不截断、不溢出圆边 */
+      var histLine2=hist?'概率'+hist.prob+'%·样本'+hist.n+(hist.weekly?'周':'次'):'';
+      var histTxt=hist?'历史上'+(hist.win||'次日')+'上涨<br>'+histLine2:'';
+      var hunits=hist?Math.max(7,histLine2.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff]/.test(c)?1:(c==='·'?0.5:0.55));},0)):0;
+      var hs=hist?Math.max(7,Math.min(Math.max(9,Math.min(13.5,d*0.095)),(d*0.72-10)/hunits)):0;
+      var histPill=hist?'<span class="hist" style="font-size:'+hs+'px">'+histTxt+'</span>':'';
+      /* 发光强度随偏向强弱：用市场反应分（满分40）定，反应越明显光越强；中性固定偏弱 */
+      var glow=BIAS[x.id][0]==="neu"?0.45:(0.45+BREAK[x.id][0]/40*0.55);
+      return '<button class="bubble tier-'+tierOf(x.id)+' bias-'+BIAS[x.id][0]+' lv-'+lv.lv+(ov?' has-overseas':'')+'" data-id="'+x.id+'" aria-label="'+(ov?'海外消息（'+ov+'），':'')+lv.label+'：'+kwPlain(x.id)+'，对相关板块'+BIAS[x.id][1]+'，发文单位'+lv.issuer+'，涉及'+SECTOR[x.id]+'板块，钱动了没：'+money+'，'+(hist?'历史上'+(hist.win||'次日')+'上涨概率'+hist.prob+'%·样本'+hist.n+(hist.weekly?'周':'次'):'历史样本不足，不显示概率')+'，影响周期'+PERIOD[x.id].label+'，评分'+SCORE[x.id]+'分，点开看拆解" '
+        +'style="left:'+(p.x-p.r)+'px;top:'+(p.y-p.r)+'px;width:'+d+'px;height:'+d+'px;'
+        +'--glow:'+glow.toFixed(2)+';animation-duration:'+(5.4+((x.id*37)%34)/10)+'s;animation-delay:-'+(((x.id*53)%70)/10)+'s">'
+        +badge
+        +'<span class="ttl" style="font-size:'+fs+'px'+(hist&&d<100?';margin-top:6px':'')+'">'+kw.replace(/\n/g,'<br>')+'</span>'
+        +'<span class="sector" style="font-size:'+ss+'px">'+SECTOR[x.id]+'</span>'
+        +'<span class="money'+(money==="还没动"?" still":"")+'" style="font-size:'+ms+'px">'+money+'</span>'
+        +histPill+period+'</button>';
+    }).join('');
+  }
+  listEl.innerHTML=items.map(function(x){
+    var lv=LEVEL[x.id];
+    return '<button class="card" data-id="'+x.id+'"><span class="top"><span class="tag lv-'+lv.lv+'">'+lv.label+'</span>'
+      +(OVERSEAS[x.id]?'<span class="tag overseas">海外·'+OVERSEAS[x.id]+'</span>':'')
+      +(x.cat==="海外"?'':'<span class="tag">'+x.cat+'</span>')
+      +'<span class="tag bias-'+BIAS[x.id][0]+'">'+BIAS[x.id][1]+'</span><span class="tag">钱动了没：'+MONEY[x.id]+'</span>'+(HIST[x.id]?'<span class="tag hist">历史上'+(HIST[x.id].win||'次日')+'上涨概率 '+HIST[x.id].prob+'%·样本'+HIST[x.id].n+(HIST[x.id].weekly?'周':'次')+'</span>':'<span class="tag">历史样本不足</span>')+'<span class="tag">'+PERIOD[x.id].label+'</span><span class="tag">评分 '+SCORE[x.id]+' 分</span><span class="tag">'+x.status+'</span></span>'
+      +'<h3>'+kwPlain(x.id)+'</h3><p>'+LEAD[x.id]+'</p><p class="src">来源：'+x.src+' · '+x.time+' · 点开看解读 →</p></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-id]'),function(el){
+    el.addEventListener('click',function(){openDetail(+el.getAttribute('data-id'));});
+  });
+}
+document.getElementById('cats').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-cat]');if(!b)return;
+  state.cat=b.getAttribute('data-cat');
+  Array.prototype.forEach.call(this.querySelectorAll('button[data-cat]'),function(x){x.classList.toggle('on',x===b);});
+  render();
+});
+var vToggle=document.getElementById('vToggle');
+vToggle.onclick=function(){
+  state.view=state.view==="bubble"?"list":"bubble";
+  vToggle.textContent=state.view==="bubble"?"列表":"泡泡";
+  vToggle.setAttribute('aria-label',state.view==="bubble"?"切换到列表视图":"切换到泡泡视图");
+  render();
+};
+var resizeTimer=null;
+window.addEventListener('resize',function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){if(state.view==="bubble")render();},150);
+});
+
+var sheet=document.getElementById('sheet'),panel=document.getElementById('panel');
+function blk(t,inner){return '<section class="blk"><h4>'+t+'</h4>'+inner+'</section>';}
+/* 评分拆解：市场反应40+传播30+A股相关性20+新鲜度10−待证实扣分=总分，泡泡大小按总分分四档 */
+function scoreHtml(id){
+  var b=BREAK[id];if(!b)return'';
+  var rows=[["市场反应",b[0],40,b[5]],["传播",b[1],30,b[6]],["A股相关性",b[2],20,b[7]],["新鲜度",b[3],10,b[8]]];
+  var html=rows.map(function(r){
+    return '<div class="score-row"><span class="sl">'+r[0]+'</span>'
+      +'<span class="sbar"><i style="width:'+Math.round(r[1]/r[2]*100)+'%"></i></span>'
+      +'<span class="sp">'+r[1]+' <small>/ '+r[2]+'</small></span>'
+      +'<span class="sb">'+r[3]+'</span></div>';
+  }).join('');
+  html+='<div class="score-row deduct"><span class="sl">待证实扣分</span>'
+    +'<span class="sbar"><i class="neg" style="width:'+Math.min(100,Math.abs(b[4])*12)+'%"></i></span>'
+    +'<span class="sp">'+(b[4]===0?'0':b[4])+' <small>分</small></span>'
+    +'<span class="sb">'+b[9]+'</span></div>';
+  html+='<p class="score-total">总分 '+SCORE[id]+' 分 = '+b[0]+' + '+b[1]+' + '+b[2]+' + '+b[3]+(b[4]===0?'':' − '+Math.abs(b[4]))
+    +'<small>泡泡大小按总分分四档：85分以上特大、70-84大、58-69中、58分以下小，特大泡直径约为小泡的1.9倍；泡泡上写的是钱动了没，数据日期见上面「市场反应」的依据。</small></p>';
+  return blk('评分拆解（满分100）',html);
+}
+function openDetail(id){
+  var x=ITEMS.filter(function(i){return i.id===id;})[0];if(!x)return;
+  if(id===13){openETF();return;}
+  var chain=x.chain.map(function(c){return '<b>'+c+'</b>';}).join('<i>→</i>');
+  document.getElementById('dBody').innerHTML=
+    '<div class="meta"><span class="lv-'+LEVEL[x.id].lv+'">'+LEVEL[x.id].label+'</span>'
+    +(OVERSEAS[x.id]?'<span class="overseas">海外消息 · '+OVERSEAS[x.id]+'</span>':'')
+    +'<span>发文：'+LEVEL[x.id].issuer+'</span>'+(x.cat==="海外"?'':'<span>'+x.cat+'</span>')+'<span>评分 '+SCORE[x.id]+' 分</span><span>钱动了没：'+MONEY[x.id]+'</span><span class="st">'+x.status+'</span></div>'
+    +'<h2 id="dTitle">'+kwPlain(x.id)+'</h2><p class="subtitle">'+x.title+'</p>'
+    +'<div class="meta"><span>来源：'+x.src+'</span><span>'+x.time+'</span></div>'
+    +biasHtml(x.id)
+    +periodHtml(x.id)
+    +histHtml(x.id)
+    +scoreHtml(x.id)
+    +blk('① 发生了什么','<p class="lead">'+LEAD[x.id]+'</p><p style="margin-top:10px">'+x.what+'</p>')
+    +blk('② 为什么和A股有关','<div class="chain">'+chain+'</div><p style="margin-top:10px">'+x.why+'</p>')
+    +blk('③ 市场已经怎么反应','<p>'+x.market+'</p>')
+    +stocksHtml(x.id)
+    +blk('④ 真相关 vs 蹭概念','<p>'+x.real+'</p>')
+    +blk('⑤ 接下来盯什么','<p>'+x.watch+'</p>')
+    +blk('⑥ 什么情况说明这个判断错了','<p>'+x.wrong+'</p>')
+    +'<p class="srcline">原文：<a href="'+x.url+'" target="_blank" rel="noopener">'+x.src+' · '+x.time+'（点开看原文）</a>'+(x.extra||'')+'<br>信息整理，不构成投资建议。文中公司仅为业务相关示例，非推荐。</p>';
+  sheet.classList.add('open');panel.scrollTop=0;
+  document.getElementById('close').focus();
+}
+function closeDetail(){sheet.classList.remove('open');}
+document.getElementById('close').onclick=closeDetail;
+document.getElementById('scrim').onclick=closeDetail;
+document.addEventListener('keydown',function(e){if(e.key==="Escape")closeDetail();});
+
+/* 美股ETF资金流向：价格(近5日,至12月28日)与资金流(12月21-23日,半导体至24日)分开标 */
+var ETF_IN=[
+ ["XLC","通信",3.6,"+2.94%","up"],["XLP","必需消费",3.6,"+1.17%","up"],
+ ["XLE","能源",2.8,"+4.41%","up"],["XLRE","房地产",2.0,"+2.98%","up"],
+ ["XLB","原材料",0.9,"+2.66%","up"]];
+var ETF_OUT=[
+ ["SOXX","半导体",-50,"-3.90%","down"],["KRE","地区银行",-9.5,"—",""],
+ ["SMH","半导体",-8.6,"-3.67%","down"],["XLF","金融",-5.7,"+2.38%","up"]];
+function flowRows(list){
+  return list.map(function(r){
+    var w=Math.max(6,Math.sqrt(Math.abs(r[2])/50)*100);
+    return '<div class="flow-row"><span><span class="code">'+r[0]+'</span><span class="sec">'+r[1]+'</span></span>'
+      +'<span class="amt">'+(r[2]>0?'+':'')+r[2]+' 亿美元</span>'
+      +'<span class="px '+r[4]+'">'+r[3]+'</span>'
+      +'<span class="bar"><i style="width:'+w+'%"></i></span></div>';
+  }).join('');
+}
+var ETF_LINKS=[
+ ["XLE 能源","A股油气 · 煤炭","油价和能源股情绪先在美股动，A股油气、煤炭常被同一股情绪带动；但A股煤炭更多看国内煤价，不会照抄。"],
+ ["SMH / SOXX 芯片","A股半导体 · 光模块","美股芯片钱在撤，A股算力链容易被情绪拖累；反过来，国产替代消息又可能让A股逆势走强——今天就是两股力在拉扯。"],
+ ["GLD 黄金","A股贵金属","GLD是全球黄金的风向标之一。金价方向定了，A股黄金股的利润预期才有根；只看避险情绪容易追错（见「黄金背离」泡泡）。"],
+ ["KWEB 中概股","港股 · A股情绪","在美上市的中国公司涨跌，反映外资对中国资产的态度，常影响第二天港股开盘和A股情绪，但不是A股涨跌的保证。"],
+ ["XLF 金融","A股银行 · 券商","美股金融资金进出，反映全球对利率和信贷的预期；传到A股更多是情绪面，银行利润主要还是看国内息差和坏账。"]];
+function openETF(){
+  document.getElementById('dBody').innerHTML=
+    '<div class="meta"><span class="lv-'+LEVEL[13].lv+'">'+LEVEL[13].label+'</span><span class="overseas">海外消息 · '+OVERSEAS[13]+'</span><span>发文：'+LEVEL[13].issuer+'</span><span>评分 '+SCORE[13]+' 分</span><span>钱动了没：'+MONEY[13]+'</span><span class="st">资金流数据有滞后</span></div>'
+    +'<h2 id="dTitle">'+kwPlain(13)+'</h2><p class="subtitle">美股的钱往哪流？进能源、撤芯片</p>'
+    +biasHtml(13)
+    +periodHtml(13)
+    +histHtml(13)
+    +scoreHtml(13)
+    +'<p class="etf-lead">一句话：<b>钱在从芯片撤，往能源和防守型板块挪。</b>近5个交易日能源最强、芯片最弱，资金流也对得上——这叫「轮动」，不是全面撤退。</p>'
+    +'<div class="etf-legend">'
+    +'<div><b>价格涨跌</b>（右列）<br>近5个交易日、截至12月28日。涨了，不等于有新钱进来。</div>'
+    +'<div><b>资金流</b>（中列）<br>12月21–23日净申购/赎回估算，半导体至24日。<b>数据滞后</b>，且是估算口径。</div></div>'
+    +'<section class="blk"><h4>钱在进</h4><div class="flow-group in">'
+    +'<div class="flow-head"><span>ETF · 板块</span><span>资金流</span><span>价格·近5日</span></div>'
+    +flowRows(ETF_IN)+'</div>'
+    +'<p style="margin-top:10px">通信、必需消费、能源、房地产都在进钱：一个是成长，一个是防守，一个是油价逻辑——钱在分散，不再只押科技。</p></section>'
+    +'<section class="blk"><h4>钱在出</h4><div class="flow-group out">'
+    +'<div class="flow-head"><span>ETF · 板块</span><span>资金流</span><span>价格·近5日</span></div>'
+    +flowRows(ETF_OUT)+'</div>'
+    +'<p style="margin-top:10px">最扎眼的是SOXX半导体：流出约50亿美元，比其他几只加起来还多。注意XLF金融——价格近5日还涨了2.38%，资金却在流出，这就是为什么价格和资金流要分开看。</p></section>'
+    +'<section class="stocks"><h4>和A股的联动</h4>'
+    +'<p class="note">联动是情绪和产业链参考，不是必然同涨同跌。GLD、KWEB本期未列资金数据，只作风向标映射。</p>'
+    +ETF_LINKS.map(function(l){return '<div class="link-row"><span class="map">'+l[0]+'<i>→</i>'+l[1]+'</span><p>'+l[2]+'</p></div>';}).join('')
+    +'</section>'
+    +blk('怎么用这一页','<p>先看方向：美股的钱在往哪类板块挪，再对照今天的泡泡——比如芯片钱在撤、A股半导体却有国产替代资金流入，说明两边逻辑不同，不能简单照抄。资金流是申购赎回的估算，不等于有人在买卖底层股票；数据还滞后几天，只能看趋势，不能当实时信号。</p>')
+    +'<p class="srcline">数据来源：QUANTAI 板块轮动图（12月29日发布，价格截至12月28日）；半导体流出另见 <a href="https://macro-fund.com/flow/2026-12-27" target="_blank" rel="noopener">The Flow 周报（12月21–24日估算）</a>，两处口径略有差异。<br>信息整理，不构成投资建议。</p>';
+  sheet.classList.add('open');panel.scrollTop=0;
+  document.getElementById('close').focus();
+}
+
+function openScan(){
+  document.getElementById('dBody').innerHTML=
+    '<div class="meta"><span>12月30日午间版</span><span class="st">公开更正 · 留痕</span></div>'
+    +'<h2 id="dTitle">本期怎么扫的 · 更正记录</h2>'
+    +blk('扫描范围（五层 + 三类补充）','<p>①官方一手：发改委财政部两新通知、六部门贷款贴息、国资委稳市、医保局目录、气象台寒潮、财政部电池消费税公告、交易所做市商规则。②财经快讯与行情：华尔街见闻、财联社口径、同花顺、雪球、A股开盘与板块、美债拍卖、美元黄金油价、美股ETF资金流。③科技与产业：IT之家、36氪口径、量子位、Readhub口径、TrendForce产业价格。④大众热榜与消费：知乎、微博、抖音、B站、百度热榜，贺岁档票房与预售。⑤海外分区域：欧洲（气储、俄导弹误入芬兰）、拉美（站队分裂）、澳大利亚（稀土、山火）、中东（霍尔木兹油轮）、日韩（封关日大跌）、东南亚（柬埔寨双走廊、泰国PCB项目）、美国（芯片法案、美债拍卖、ETF）。补充三类：公司层（业绩预告、回购增持、解禁、停复牌、留置、火灾、退市风险）、高频实物数据（光模块与磷化铟、电子布、碳酸锂价格）、突发与负面（留置、火灾、合同诈骗）。</p>')
+    +blk('候选池（24条，选17个泡）','<p>入选17条见泡泡，演唱会电影并入跨年寒潮旅游条。未入选但已扫到：央企常态化稳市（防御面并入今日市场广度条）、美元黄金（并入美债拍卖）、元旦旅游（并入寒潮）、隐藏门把手国标、补贴年底到期（并入两新）、创业板做市商与主动ETF、贷款贴息延续（并入两新）、超颖电子泰国70.4亿元PCB项目、陆金所预计巨亏、明阳电气业绩预降、谭秦东逝世热议、金正恩访华与巴基斯坦航天员热榜（暂无可核实的市场传导，不做泡）。同一事件尽量两个独立来源交叉，单源的在详情里标明口径。</p>')
+    +blk('本期盲区（如实说明）','<p>完整板块午盘涨跌数据本期未拿到；市场广度条为11:25左右盘中口径（926涨、4288跌），收盘数字会变，已在详情标注，不编午盘板块数字。运价、海关、用电负荷、汽车上险今日无新的高频发布，未单独成泡。中东与东南亚除霍尔木兹、柬埔寨外无单独泡，已并入相关条目。评分按市场反应40、传播30、A股相关性20、新鲜度10、待证实扣分拆解，逐项依据在每个详情页；泡泡大小按总分分四档（85+特大、70-84大、58-69中、58以下小），泡泡上写钱动了没。历史上涨概率本期覆盖12条，其余5条因同类样本或历史数据库未接入而不显示概率，这是本期最大的数据盲区。其中柬埔寨、欧洲天然气、古巴战争、物理AI、跨年寒潮、稀土六条按同类事件扩类计算（见更正记录第6、7、9条），国家、项目、事件类别不同，口径与局限写在各自详情里；扩类的战争、AI、寒潮、稀土四条改用中证指数日线，与东方财富板块成分不同。</p>')
+    +blk('概率口径与后台可调项','<p>本期12条有历史上涨概率（芯片管制、网络安全、汽车补贴、欧洲能源禁令、战争与地缘冲突、稀有矿产出口管制/政策收紧、AI模型发布、固态电池披露、中国与他国重大合作宣布、美股资金轮动、医保目录、寒潮橙色预警），其余5条样本不足、不显示概率，缺什么写在各自详情里。同类事件统一扩类：柬埔寨双走廊扩到中国与他国重大合作宣布（不限柬埔寨），欧洲天然气扩到欧盟对俄能源进口禁令宣布，古巴战争扩到大国军事行动、战争爆发与抓捕他国领导人（俄乌战争、巴以冲突、以伊冲突、美军空袭叙利亚与伊朗核设施、美军抓捕委内瑞拉总统等都算），物理AI扩到重大AI模型发布，跨年寒潮扩到寒潮橙色预警，澳稀土股上涨扩到稀有矿产出口管制/政策收紧（稀土、镓锗、石墨、钨、锑等中国出口管制宣布、稀土政策收紧信号与法规清单、海外稀有矿产股异动，2019年以来16次，严格管制宣布子样本10次的概率在详情里单列）；美股资金流向因历史资金流无免费可核实序列，改用价格轮动做代理（XLE单周跑赢SMH达8个百分点以上，或XLE周涨超4%且SMH周跌，2017年以来31周），看A股能源、煤炭、半导体次周（信号后5个交易日）表现，价格不等于资金流，局限写在详情；扩类理由与局限逐条写在详情的样本口径里。口径统一：同类事件样本逐条列明（编辑选样，不挑涨跌方向），其余条目用东方财富板块指数日线，扩类的战争、AI、寒潮、稀土四条因东方财富板块接口不可达改用中证指数官网日线（中证军工399967、中证沪深港黄金产业931238、中证人工智能产业931071、中证煤炭399998、中证稀土产业930598、中证稀有金属主题930632），成分与东方财富板块不同、概率不可直接横比，已在各自详情标明；次日指事件后第一个交易日收盘相对事件日收盘（事件日为非交易日时，以此前最后一个交易日收盘为基准），3日、5日为事件后第3、第5个交易日累计；历史上次日上涨概率等于次日上涨次数除以样本数，同时给出中位数和最大、最小涨跌。样本从3次到31周不等，百分比不稳定，详情里标了多一次少一次差多少个百分点。历史上次日上涨概率不是对明天的预测，不保证涨跌，也不构成买卖建议。</p><p style="margin-top:8px">后台可调项（正式版由后台配置，本页为静态原型、口径写死在此）：评分权重（市场反应40、传播30、A股相关性20、新鲜度10、待证实扣分）、样本纳入标准、板块映射（例如汽车补贴看新能源车还是汽车整车，历史上次日上涨概率分别是67%和50%）、观察窗口（次日/3日/5日）、高概率筛选阈值（当前为历史上次日上涨概率不低于60%）。任何一项改动，都要在此处留痕说明，不悄悄改数。</p>')
+    +blk('更正记录（原文与更正并列，不悄悄改）','<p><b>1. 柬埔寨稻米项目日期。</b>此前口头曾说「昨天启动」，核实为2025年6月启动、70公顷示范区、周期到2027年6月；上午版起已更正，午间版保留更正说明。</p><p style="margin-top:8px"><b>2. 港股IPO家数。</b>候选阶段预估约139家，午间版按Wind收官口径更正为138家、募资超4100亿港元。</p><p style="margin-top:8px"><b>3. 永信至诚。</b>上午版仅列为网安涨停示例；12月29日晚公司公告实控人被留置，午间版补入并在网安、公司突发两条中标注。</p><p style="margin-top:8px"><b>4. 美债拍卖投标倍数。</b>统一为2.296（约2.30），尾差1.5个基点、间接竞标50.53%。</p><p style="margin-top:8px"><b>5. 港股IPO条替换。</b>原「港股上市募资多，新股多破发」（138家上市、募资超4100亿港元居全球第二）是年度总结型慢变量，与今日投资相关性低，经指出后替换为「今日多数股票下跌」市场广度条（11:25左右926涨、4288跌）；原条数据保留在此，不悄悄删除。</p><p style="margin-top:8px"><b>6. 历史样本扩类（柬埔寨、欧洲天然气）。</b>原柬埔寨条因只看双走廊样本不足而不显示概率；经指出历史可参考丝绸之路与中国和其他国家的合作，现扩类为「中国与他国重大合作、一带一路走廊、联合公报宣布」8次样本（首届一带一路高峰论坛、中老铁路开通、中阿峰会、中沙伊联合声明、中柬联合公报、第三届一带一路高峰论坛、中匈联合声明、中非合作论坛），用东方财富一带一路板块指数同口径实测，历史上次日上涨概率38%（3/8，次日中位数-0.73%）。欧洲天然气条同理扩类为欧盟对俄能源进口禁令宣布4次，历史上次日上涨概率75%（3/4），局限写在详情。原「样本不足」表述保留在此，不悄悄改数。</p><p style="margin-top:8px"><b>7. 历史样本扩类（战争、AI、寒潮）。</b>原古巴战争条因只看油轮遇袭样本不足而不显示概率；经指出战争类都算，现扩类为「大国军事行动、战争爆发、抓捕他国领导人」12次样本（利比亚干预、俄罗斯空袭叙利亚、美军两次空袭叙利亚、击杀苏莱曼尼、俄乌战争爆发、巴以冲突爆发、美军空袭伊拉克叙利亚、以伊冲突爆发、美军空袭伊朗核设施、美军抓捕委内瑞拉总统、美以联合袭击伊朗），军工历史上次日上涨概率83%（10/12，次日中位数+0.76%），黄金产业55%（6/11，中位数+0.07%）；海湾战争、阿富汗战争、伊拉克战争在所用指数数据起始之前，剔除并在详情说明。物理AI条扩类为重大AI模型发布8次，历史上次日上涨概率63%（5/8）；跨年寒潮条扩类为寒潮橙色预警6次，煤炭历史上次日上涨概率50%（3/6）。本次扩类三条改用中证指数官网日线（东方财富板块接口不可达），与原8条的东方财富板块口径不同，局限写在各自详情。原「样本不足」表述保留在此，不悄悄改数。</p><p style="margin-top:8px"><b>8. 美股资金流向补历史参考（价格代理）。</b>原美股ETF条因未拿到可核实的历史资金流序列而不显示概率；经指出后补上：历史资金流免费数据难得，改用价格轮动做代理并明示——2017年以来XLE单周跑赢SMH达8个百分点以上，或XLE周涨超过4%且SMH周跌的周次共31周，A股能源次周上涨概率32%（10/31，中位数-0.95%）、煤炭29%（9/31，中位数-1.03%）、半导体39%（12/31，中位数-1.10%），逐周列在详情。价格不等于资金流，代理口径与局限写在详情。原「样本不足」表述保留在此，不悄悄改数。</p><p style="margin-top:8px"><b>9. 历史样本扩类（稀土）。</b>原稀土条只看2023年以来7次中国关键矿产出口管制公告，用东方财富稀土永磁板块实测，历史上次日上涨概率29%（2/7，次日中位数-0.50%）。经指出稀有矿产都可归为同一类别，现扩类为「稀有矿产出口管制/政策收紧」16次（2019年考察江西稀土企业引发管制预期、2021年稀土管理条例征求意见、镓锗、石墨、稀土技术禁出口、2024年稀土管理条例公布、锑、两用物项清单、镓锗锑对美不予许可、钨碲铋钼铟、7种中重稀土、2025年7月MP Materials获美国防部入股、稀土扩围、美澳关键矿产协议、对日两用物项管制、美稀土企业列入管控名单），本次东方财富板块接口不可达，改用中证稀土产业指数（930598）对全部16次同口径重算，历史上次日上涨概率56%（9/16，次日中位数+0.78%），中证稀有金属主题指数（930632）同为56%（9/16，中位数+0.47%）。口径敏感性：只看10次严格管制宣布，次日上涨概率只有40%（4/10），详情里已单列。原7次29%为东方财富口径，与新数不可直接横比，保留在此，不悄悄改数。</p>')
+    +'<p class="srcline">发现错误请指出，下一版在此处公开更正并留痕。信息整理，不构成投资建议。</p>';
+  sheet.classList.add('open');panel.scrollTop=0;
+  document.getElementById('close').focus();
+}
+document.getElementById('scanBtn').onclick=openScan;
+render();
+</script>
+</body>
+</html>
