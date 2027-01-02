@@ -69,17 +69,20 @@
     animation:bob 6.5s ease-in-out infinite}
   .bubble>span{position:relative;z-index:1}
   .bubble:active{transform:scale(.96)}
-  /* 标题逐行居中、落在泡泡视觉中心，左右不被任何东西挤偏；
-     板块小字横排在标题正下方居中：一行放得下就一行（如美元·黄金），
+  /* 标题与板块小框同行、整组居中，标题落在泡泡相对中间；
+     板块小框在标题右侧，框内文字横向读：一行放得下就一行，
      放不下才在「·」处拆成上下两行、每行仍横着读（如美元／黄金），绝不竖排分列。
      字号层级：标题最大 > 钱动了没 > 板块小字 ≥ 概率签最小（render 里逐泡泡算） */
-  .bubble .ttl-wrap{display:block}
+  .bubble .ttl-row{display:flex;align-items:flex-end;justify-content:center;width:100%}
+  .bubble .ttl-wrap{display:block;flex:0 0 auto}
   .bubble .ttl{display:block;text-align:center;
     font-weight:800;line-height:1.18;white-space:nowrap;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.75)}
   .bubble .ttl-line{display:block;text-align:center;white-space:nowrap}
-  .bubble .sector{display:block;text-align:center;
-    font-weight:700;line-height:1.2;letter-spacing:.04em;white-space:nowrap;
-    color:rgba(255,255,255,.88);
+  .bubble .sector{display:block;flex:0 0 auto;text-align:center;
+    font-weight:700;line-height:1.25;letter-spacing:.04em;white-space:nowrap;
+    color:rgba(255,255,255,.92);
+    background:rgba(0,0,0,.38);border:1.5px solid rgba(255,255,255,.45);border-radius:8px;
+    padding:2px 4px;margin-bottom:2px;
     text-shadow:0 1px 8px rgba(0,0,0,.85)}
   /* 钱动了没：白字深底胶囊，箭头文字说明方向，不靠颜色暗示买卖 */
   .bubble .money{font-weight:800;line-height:1.35;white-space:nowrap;max-width:96%;color:#fff;
@@ -675,7 +678,7 @@ Object.keys(BREAK).forEach(function(k){var b=BREAK[k];SCORE[k]=b[0]+b[1]+b[2]+b[
 function tierOf(id){var sc=SCORE[id];return sc>=85?"xl":sc>=70?"l":sc>=58?"m":"s";}
 function diaUnits(id){var t=tierOf(id);return t==="xl"?138:t==="l"?108:t==="m"?86:72;}
 var SECTOR={1:"半导体·稀土",2:"计算机·网安",3:"新能源车",4:"美元·黄金",6:"全市场广度",7:"天然气·化工",8:"石油·军工",9:"铜·有色",11:"电池·设备",12:"基建·农业",13:"能源抗跌·芯片弱",14:"AI零件·芯片",15:"个股风险",16:"创新药",17:"煤炭·旅游",18:"供应链·农产品",19:"石墨·稀土"};
-/* 板块小字横排在标题下方居中（一行优先，放不下在「·」处拆上下两行横读），泡泡与详情都用 SECTOR 全称 */
+/* 板块小框在标题右侧，框内横向读（一行优先，放不下在「·」处拆上下两行横读），泡泡与详情都用 SECTOR 全称 */
 /* 方向偏向：pos=对相关板块偏积极（红色发光边），neg=偏负面（绿色发光边），neu=中性/方向不明（灰蓝发光边）。
    判断看传导方向与市场反应是否同向确认；方向混合、或关键确认（合同、客户、价格）未到的，归中性。
    颜色只表示传导偏向，不是推荐，也不保证涨跌；与历史上次日上涨概率是两回事。依据逐条写在详情「方向判断」里 */
@@ -1321,30 +1324,33 @@ function render(){
         return t.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff，。：？、]/.test(c)?1:0.6);},0);}));
       var hist=HIST[x.id];
       var lv=LEVEL[x.id],ov=OVERSEAS[x.id];
-      /* 板块小字横排在标题正下方居中，标题不被挤偏：
-         一行放得下就一行（如美元·黄金），放不下才在「·」处拆成
+      /* 板块小框在标题右侧、整组居中，标题保持相对居中；
+         框内横向读：一行放得下就一行，放不下才在「·」处拆成
          上下两行、每行横着读（如美元／黄金），不竖排分列 */
       var secParts=sec.split('·');
-      var secUnits=sec.split('').reduce(function(n,c){
-        return n+(/[\u4e00-\u9fff]/.test(c)?1:(c==='·'?0.5:0.6));},0);
-      /* 标题字号按直径与最长一行定，纵向预算里给标题下方一行板块小字留位
-         （分母多加约0.62倍标题字号），内容整体不顶徽标、不压圆边 */
-      var fs=Math.min(27,d*0.155,(d-16)/maxLine);
+      function unitsOf(t){return t.split('').reduce(function(n,c){
+        return n+(/[\u4e00-\u9fff]/.test(c)?1:(c==='·'?0.5:0.6));},0);}
+      var secUnits=unitsOf(sec);
       var lv0=lv.lv!=="normal";
-      fs=Math.min(fs,(d-(lv0?46:38)+(hist?0:20))/(kwLines.length*1.2+0.62));
-      if(hist)fs=Math.min(fs,(d*(d<110?0.70:0.78))/maxLine);
-      var ss=Math.min(11.5,Math.max(6.6,d*0.068),fs*0.56);
-      /* 板块一行宽度与该行可用弦宽比：够宽一行横排；
-         不够宽且带「·」拆上下两行横读；无「·」的短板块缩字号保一行 */
-      var secAvail=d*0.86-10,secTwoLines=false;
-      if(secUnits*ss>secAvail){
-        if(secParts.length>1)secTwoLines=true;
-        else ss=Math.max(6.2,secAvail/secUnits);
-      }
+      /* 标题字号先按直径与最长一行定，再与右侧小框一起塞进该行可用弦宽，
+         塞不下先拆板块两行、再等比压标题字号，内容不顶徽标、不压圆边 */
+      var fs=Math.min(28,d*0.16,(d-16)/maxLine);
+      fs=Math.min(fs,(d-(lv0?46:38)+(hist?0:20))/(kwLines.length*1.2+0.3));
+      var ss=Math.min(11.5,Math.max(6.2,d*0.064),fs*0.52);
+      /* 无「·」的长板块（如全市场广度）先压小框字号保一行，不让小框挤掉标题 */
+      if(secParts.length===1)ss=Math.min(ss,Math.max(6.0,(d*0.32-11)/secUnits));
+      /* 可用弦宽留边距，小框不压标题、不越圆边；小泡泡标题字号可降到9px保完整 */
+      var secGap=Math.max(4,d*0.03),rowAvail=d*0.90-4;
+      var secTwoLines=secParts.length>1&&
+        maxLine*fs*1.02+secGap+secUnits*ss*1.04+11>rowAvail;
+      var boxUnits=secTwoLines?Math.max.apply(null,secParts.map(unitsOf)):secUnits;
+      var boxW=boxUnits*ss*1.04+11;
+      if(maxLine*fs*1.02+secGap+boxW>rowAvail)
+        fs=Math.max(9,(rowAvail-secGap-boxW)/(maxLine*1.02));
       /* 钱动了没：第二档，字号压在标题的七成以内 */
       var money=MONEY[x.id];
       var munits=money.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff↑↓]/.test(c)?1:(c===' '?0.35:0.55));},0);
-      var ms=Math.min(15.5,d*0.078,fs*0.70,((d-10)*0.96-12)/munits);
+      var ms=Math.min(15.5,d*0.078,fs*0.70,(d*0.84-12)/munits);
       ms=Math.max(Math.min(7,fs*0.62),ms);
       if(ss>ms)ss=ms;
       /* 金色政策徽标与蓝边海外徽标并排在顶部徽标行；两个都有时字号各压一档 */
@@ -1372,8 +1378,8 @@ function render(){
         +'style="left:'+(p.x-p.r).toFixed(1)+'px;top:'+(p.y-p.r).toFixed(1)+'px;width:'+d.toFixed(1)+'px;height:'+d.toFixed(1)+'px;'
         +'--glow:'+glow.toFixed(2)+';animation-duration:'+(5.4+((x.id*37)%34)/10)+'s;animation-delay:-'+(((x.id*53)%70)/10)+'s">'
         +badge
-        +'<span class="ttl-wrap"><span class="ttl" style="font-size:'+fs.toFixed(1)+'px">'+ttlHtml+'</span></span>'
-        +'<span class="sector" style="font-size:'+ss.toFixed(1)+'px" aria-hidden="true">'+secHtml+'</span>'
+        +'<span class="ttl-row" style="gap:'+secGap.toFixed(1)+'px"><span class="ttl-wrap"><span class="ttl" style="font-size:'+fs.toFixed(1)+'px">'+ttlHtml+'</span></span>'
+        +'<span class="sector" style="font-size:'+ss.toFixed(1)+'px" aria-hidden="true">'+secHtml+'</span></span>'
         +'<span class="money'+(money==="还没动"?" still":"")+'" style="font-size:'+ms.toFixed(1)+'px">'+money+'</span>'
         +histPill+'</button>';
     }).join('');
