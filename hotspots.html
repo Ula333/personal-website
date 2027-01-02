@@ -69,30 +69,26 @@
     animation:bob 6.5s ease-in-out infinite}
   .bubble>span{position:relative;z-index:1}
   .bubble:active{transform:scale(.96)}
-  /* 标题逐行居中、落在泡泡视觉中心附近（--shift 只是给右侧竖排板块让出
-     一小半宽度，几像素，标题不被板块挤到左边）；板块小字竖排在标题右侧，
-     带「·」的拆成左右两列竖读，不再跟在标题末行后面把标题挤偏。
-     字号层级：标题最大 > 钱动了没 > 概率签最小（render 里逐泡泡算） */
-  .bubble .ttl-wrap{display:block;position:relative;transform:translateX(calc(var(--shift,0px)*-1))}
+  /* 标题逐行居中、落在泡泡视觉中心，左右不被任何东西挤偏；
+     板块小字横排在标题正下方居中：一行放得下就一行（如美元·黄金），
+     放不下才在「·」处拆成上下两行、每行仍横着读（如美元／黄金），绝不竖排分列。
+     字号层级：标题最大 > 钱动了没 > 板块小字 ≥ 概率签最小（render 里逐泡泡算） */
+  .bubble .ttl-wrap{display:block}
   .bubble .ttl{display:block;text-align:center;
     font-weight:800;line-height:1.18;white-space:nowrap;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.75)}
   .bubble .ttl-line{display:block;text-align:center;white-space:nowrap}
-  .bubble .sector{position:absolute;left:calc(100% + var(--sec-gap,5px));top:50%;
-    transform:translateY(-50%);writing-mode:vertical-lr;text-orientation:upright;
-    font-weight:700;line-height:1.18;letter-spacing:.07em;white-space:nowrap;
-    color:rgba(255,255,255,.85);background:rgba(0,0,0,.30);
-    border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:5px 3px;
+  .bubble .sector{display:block;text-align:center;
+    font-weight:700;line-height:1.2;letter-spacing:.04em;white-space:nowrap;
+    color:rgba(255,255,255,.88);
     text-shadow:0 1px 8px rgba(0,0,0,.85)}
   /* 钱动了没：白字深底胶囊，箭头文字说明方向，不靠颜色暗示买卖 */
   .bubble .money{font-weight:800;line-height:1.35;white-space:nowrap;max-width:96%;color:#fff;
-    transform:translateX(calc(var(--shift,0px)*-1));
     background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.5);border-radius:999px;
     padding:0 5px}
   .bubble .money.still{color:rgba(255,255,255,.58);border-style:dashed;border-color:rgba(255,255,255,.32);background:rgba(0,0,0,.25)}
   /* 概率签（次日涨概率／次周涨概率）：黑底白边两行小字，全泡泡最小一档；
      无真实样本的泡泡没有这枚签，不编概率。完整口径在图例与详情里 */
   .bubble .hist{font-weight:800;line-height:1.25;white-space:nowrap;max-width:97%;color:#fff;
-    transform:translateX(calc(var(--shift,0px)*-1));
     background:rgba(0,0,0,.66);border:1.5px solid rgba(255,255,255,.88);border-radius:10px;
     padding:1px 5px 2px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
   /* 轻轻漂浮：只动几像素，周期和相位在 render 里按泡泡逐个错开 */
@@ -679,7 +675,7 @@ Object.keys(BREAK).forEach(function(k){var b=BREAK[k];SCORE[k]=b[0]+b[1]+b[2]+b[
 function tierOf(id){var sc=SCORE[id];return sc>=85?"xl":sc>=70?"l":sc>=58?"m":"s";}
 function diaUnits(id){var t=tierOf(id);return t==="xl"?138:t==="l"?108:t==="m"?86:72;}
 var SECTOR={1:"半导体·稀土",2:"计算机·网安",3:"新能源车",4:"美元·黄金",6:"全市场广度",7:"天然气·化工",8:"石油·军工",9:"铜·有色",11:"电池·设备",12:"基建·农业",13:"能源抗跌·芯片弱",14:"AI零件·芯片",15:"个股风险",16:"创新药",17:"煤炭·旅游",18:"供应链·农产品",19:"石墨·稀土"};
-/* 板块小字竖排在标题右侧（带「·」拆两列），泡泡与详情都用 SECTOR 全称 */
+/* 板块小字横排在标题下方居中（一行优先，放不下在「·」处拆上下两行横读），泡泡与详情都用 SECTOR 全称 */
 /* 方向偏向：pos=对相关板块偏积极（红色发光边），neg=偏负面（绿色发光边），neu=中性/方向不明（灰蓝发光边）。
    判断看传导方向与市场反应是否同向确认；方向混合、或关键确认（合同、客户、价格）未到的，归中性。
    颜色只表示传导偏向，不是推荐，也不保证涨跌；与历史上次日上涨概率是两回事。依据逐条写在详情「方向判断」里 */
@@ -1325,32 +1321,26 @@ function render(){
         return t.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff，。：？、]/.test(c)?1:0.6);},0);}));
       var hist=HIST[x.id];
       var lv=LEVEL[x.id],ov=OVERSEAS[x.id];
-      /* 板块竖排在标题右侧：带「·」拆左右两列（如美元／黄金），无「·」一列 */
+      /* 板块小字横排在标题正下方居中，标题不被挤偏：
+         一行放得下就一行（如美元·黄金），放不下才在「·」处拆成
+         上下两行、每行横着读（如美元／黄金），不竖排分列 */
       var secParts=sec.split('·');
-      var secCols=secParts.length;
-      var secRows=Math.max.apply(null,secParts.map(function(t){return t.length;}));
-      var secGap=Math.max(3,Math.min(6,d*0.035));
-      /* 标题字号：先按直径与最长一行定，再给右侧竖排板块留位。
-         标题只左移竖排宽度的约四分之一（几像素，仍在视觉中心），
-         其余靠等比缩小标题与板块字号，标题不被挤偏、板块不压圆边 */
+      var secUnits=sec.split('').reduce(function(n,c){
+        return n+(/[\u4e00-\u9fff]/.test(c)?1:(c==='·'?0.5:0.6));},0);
+      /* 标题字号按直径与最长一行定，纵向预算里给标题下方一行板块小字留位
+         （分母多加约0.62倍标题字号），内容整体不顶徽标、不压圆边 */
       var fs=Math.min(27,d*0.155,(d-16)/maxLine);
       var lv0=lv.lv!=="normal";
-      fs=Math.min(fs,(d-(lv0?46:38)+(hist?0:20))/(kwLines.length*1.2));
+      fs=Math.min(fs,(d-(lv0?46:38)+(hist?0:20))/(kwLines.length*1.2+0.62));
       if(hist)fs=Math.min(fs,(d*(d<110?0.70:0.78))/maxLine);
       var ss=Math.min(11.5,Math.max(6.6,d*0.068),fs*0.56);
-      var secW,shift,need,limit=d*0.94,k;
-      for(var it=0;it<6;it++){
-        secW=secCols*ss*1.18+(secCols-1)*2+8;
-        shift=(secGap+secW)*0.26;
-        need=maxLine*fs+1.48*(secGap+secW);
-        if(need<=limit)break;
-        k=limit/need;fs*=k;ss=Math.max(6.2,ss*k);
+      /* 板块一行宽度与该行可用弦宽比：够宽一行横排；
+         不够宽且带「·」拆上下两行横读；无「·」的短板块缩字号保一行 */
+      var secAvail=d*0.86-10,secTwoLines=false;
+      if(secUnits*ss>secAvail){
+        if(secParts.length>1)secTwoLines=true;
+        else ss=Math.max(6.2,secAvail/secUnits);
       }
-      secW=secCols*ss*1.18+(secCols-1)*2+8;
-      shift=(secGap+secW)*0.26;
-      /* 板块竖排高度别高过标题太多，免得顶到徽标、压到钱动了没 */
-      var secHCap=kwLines.length*1.18*fs+14;
-      if(secRows*ss*1.14+10>secHCap)ss=Math.max(6.2,(secHCap-10)/(secRows*1.14));
       /* 钱动了没：第二档，字号压在标题的七成以内 */
       var money=MONEY[x.id];
       var munits=money.split('').reduce(function(n,c){return n+(/[\u4e00-\u9fff↑↓]/.test(c)?1:(c===' '?0.35:0.55));},0);
@@ -1375,16 +1365,15 @@ function render(){
       var histPill=hist?'<span class="hist" style="font-size:'+hs.toFixed(1)+'px">'+histLine1+'<br>'+histLine2+'</span>':'';
       var ttlHtml=kwLines.map(function(t){
         return '<span class="ttl-line">'+t+'</span>';}).join('');
-      var secHtml=secParts.join('<br>');
+      var secHtml=secTwoLines?secParts.join('<br>'):sec;
       /* 发光强度随偏向强弱：用市场反应分（满分40）定，反应越明显光越强；中性固定偏弱 */
       var glow=BIAS[x.id][0]==="neu"?0.45:(0.45+BREAK[x.id][0]/40*0.55);
       return '<button class="bubble tier-'+tierOf(x.id)+' bias-'+BIAS[x.id][0]+' lv-'+lv.lv+(ov?' has-overseas':'')+'" data-id="'+x.id+'" aria-label="'+(ov?'海外消息（'+ov+'），':'')+lv.label+'：'+kwPlain(x.id)+'，对相关板块'+BIAS[x.id][1]+'，发文单位'+lv.issuer+'，涉及'+SECTOR[x.id]+'板块，钱动了没：'+money+'，'+(hist?'历史上'+(hist.win||'次日')+'上涨概率'+hist.prob+'%·样本'+hist.n+(hist.weekly?'周':'次'):'历史样本不足，不显示概率')+'，影响周期'+PERIOD[x.id].label+'，评分'+SCORE[x.id]+'分，点开看拆解" '
         +'style="left:'+(p.x-p.r).toFixed(1)+'px;top:'+(p.y-p.r).toFixed(1)+'px;width:'+d.toFixed(1)+'px;height:'+d.toFixed(1)+'px;'
-        +'--shift:'+shift.toFixed(1)+'px;--sec-gap:'+secGap.toFixed(1)+'px;'
         +'--glow:'+glow.toFixed(2)+';animation-duration:'+(5.4+((x.id*37)%34)/10)+'s;animation-delay:-'+(((x.id*53)%70)/10)+'s">'
         +badge
-        +'<span class="ttl-wrap"><span class="ttl" style="font-size:'+fs.toFixed(1)+'px">'+ttlHtml+'</span>'
-        +'<span class="sector" style="font-size:'+ss.toFixed(1)+'px" aria-hidden="true">'+secHtml+'</span></span>'
+        +'<span class="ttl-wrap"><span class="ttl" style="font-size:'+fs.toFixed(1)+'px">'+ttlHtml+'</span></span>'
+        +'<span class="sector" style="font-size:'+ss.toFixed(1)+'px" aria-hidden="true">'+secHtml+'</span>'
         +'<span class="money'+(money==="还没动"?" still":"")+'" style="font-size:'+ms.toFixed(1)+'px">'+money+'</span>'
         +histPill+'</button>';
     }).join('');
